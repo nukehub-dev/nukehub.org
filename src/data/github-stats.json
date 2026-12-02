@@ -1,79 +1,14 @@
 {
-  "lastUpdated": "2026-12-01T01:18:42.339Z",
+  "lastUpdated": "2026-12-02T01:28:17.812Z",
   "maxStaleHours": 24,
-  "repos": {
-    "nukehub-dev/nucleide": {
-      "stars": 4,
-      "forks": 3,
-      "openIssues": 0,
-      "watchers": 4,
-      "contributors": 1,
-      "lastCommitAt": "2026-11-23T15:24:13Z",
-      "lastRelease": {
-        "tag": "v0.20.0",
-        "name": "v0.20.0",
-        "publishedAt": "2026-11-23T15:41:40Z",
-        "url": "https://github.com/nukehub-dev/nucleide/releases/tag/v0.20.0",
-        "body": "### Added\n\n- Assemble regular-mesh R2S photon sources from caller-supplied zone spectra\n  and voxel–zone intersection volumes. Allocation reports include coverage,\n  unassigned volume and conservation by zone and energy group.\n- Opt-in `nucleide.unfold.staysl_correlated` uses caller-supplied measurement\n  covariance in a bounded nonnegative fit and reports measurement chi-square\n  and convergence diagnostics.\n- `nucleide.spectroscopy.gamma_line_activity` estimates signed activity and\n  counting standard uncertainty in Bq from a known gamma peak.\n- `nucleide.openmc` reads three-dimensional rectilinear tally meshes and\n  calculates C-order geometric voxel volumes from their exact faces.\n- Browser demos for mixed-voxel photon sources, gamma-line activity and\n  correlated spectrum unfolding call the shared Rust kernels through WASM.\n- Full five-level FESTIM 2.1 validation for combined trapping and outlet\n  recombination, with measured refinement, parity and mass-balance results.\n\n### Fixed\n\n- OpenMC statepoint extraction recognizes paired energy bounds and indexes\n  expanded tally data using the filter order in OpenMC 0.16.\n- Interactive tutorial plots load on the Astro development server.\n\n### Changed\n\n- Photon-source constructors avoid copying dense Rust source tables for\n  validation and reuse one report for Python totals. OpenMC extraction\n  selects the requested score before creating plain Python lists.\n- The spectroscopy tutorial shows decay lines and calibration results in\n  labeled tables and highlights the selected SPE file's metadata.\n\n"
-      },
-      "defaultBranch": "main"
-    },
-    "nukehub-dev/nuke-ide": {
-      "stars": 6,
-      "forks": 0,
-      "openIssues": 13,
-      "watchers": 6,
-      "contributors": 1,
-      "lastCommitAt": "2026-11-05T12:27:44Z",
-      "lastRelease": {
-        "tag": "v0.3.0",
-        "name": "v0.3.0",
-        "publishedAt": "2026-11-05T12:58:33Z",
-        "url": "https://github.com/nukehub-dev/nuke-ide/releases/tag/v0.3.0",
-        "body": "NukeIDE 0.3.0 unifies NukeAI behind one capability catalog, extends safe OpenMC edits to project metadata, advanced settings, and fixed-source sources, adds a parametric CAD component library, and completes a theme-and-accessibility pass across empty states, action menus, and viewers.\n\n### Added\n\n- nuke-ai: safe edits preview and apply OpenMC project name, description, and author changes with confirmation and session-scoped undo.\n- openmc-studio: NukeAI reads the run mode and every supported OpenMC settings value before previewing an edit.\n- openmc-studio: NukeAI advanced settings edits cover output, particle cutoffs, and kinetics (IFP) with nested-safe undo and IFP/inactive cross-checks.\n- openmc-studio: NukeAI previews, applies, and undoes independent OpenMC source add/update/remove edits for fixed-source runs, with a read-only source inventory.\n- nuke-cad: parametric components add box, cylinder, tube, sphere, cone, and plate-with-hole templates with editable dimensions and radius/diameter aliases.\n- nuke-cad: mechanical component templates add L bracket, flange, stepped shaft, pipe with bore, and bolt-circle plate starters.\n- nuke-cad: nuclear component templates add hex cell, control-rod guide tube, and assembly grid plate starters.\n- nuke-essentials: a shared compact action menu supports host icons, icon-only triggers, keyboard navigation, focus return, and top/bottom placement.\n- nuke-ai: embedded action menus make the read-only context actions visible in the statepoint loader, CAD search launcher, and DAGMC editor.\n- nuke-visualizer: the statepoint viewer header and empty loader expose Ask About Context, Explain Statepoint, and Diagnose Statepoint.\n- openmc-studio: the DAGMC editor header exposes NukeAI actions while the Simulation tab keeps its validation and run groups.\n\n### Changed\n\n- nuke-ai: the chat prompt, chat tool list, Diagnostics tool list, skill allowlists, and MCP read-only allowlist are generated from one capability catalog, so enabled capabilities cannot silently disappear.\n- nuke-cad: component-template count parameters rebuild the requested pattern or hole array at creation time instead of staying at the shipped count.\n- nuke-cad: NukeAI actions move beside the floating CAD search launcher and open upward, keeping the ribbon uncluttered and the menu clear of dialogs.\n- nuke-cad: Feature Tree uses an indented tree-list glyph, distinct from OpenMC Geometry's cell hierarchy.\n- nuke-cad: BOM, Model Outline, and Feature Tree empty states use the shared card, drop duplicate status rows, and offer New CAD Document/Open CAD Viewport actions.\n- nuke-visualizer: CSG/DAGMC outlines, Dataset Inspector, and Viewer Settings use the shared empty-state card; OpenMC geometry/tally cards align at the top.\n- nuke-visualizer: CSG Outline uses one overlapping-primitives glyph in its empty card, sidebar/tab icon, and Nuke Tools entry, keeping it distinct from OpenMC Geometry.\n- nuke-visualizer: OpenMC Geometry uses the same cell-node glyph in its tab, Nuke Tools entry, and empty card.\n- nuke-ai: Diagnose CSG Geometry uses the shared CSG primitives glyph instead of the old symbol icon.\n- nuke-essentials: the generic code Outline view is closed in the default shell; reopen it from View → Outline for code files.\n\n### Fixed\n\n- nuke-cad: the Appearance opacity field uses the themed input chrome instead of a white native number field, and opacity-only edits keep the theme body color.\n- nuke-cad: the duplicate unsaved dot behind the document toolbar is removed; the toolbar's own dot is the single indicator.\n- nuke-essentials: the Welcome page scrolls vertically when walkthroughs and recent workspaces exceed the viewport.\n- nuke-essentials: recent-workspace rows keep a flat hover surface instead of underlining the path.\n- nuke-essentials: illustrated empty-state icons and CAD mask glyphs render at the intended size instead of Theia's 16px codicon default.\n- nuke-essentials: shared dialogs, color picker, viewer bar, ViewCube, and view badges expose screen-reader names and keyboard-focus tooltips.\n- nuke-ai: NukeAI action menus use an icon-only bot trigger with a tooltip, and dashboard groups use the bot icon and sentence-case labels.\n- nuke-ai: detached chat windows keep the NukeAI welcome and tool-card styling.\n- openmc-studio: tally and dashboard checkboxes follow the active theme, checkbox labels stay sentence case, and icon-only actions expose screen-reader names.\n- nuke-visualizer: probe and find-data cards share one slot without covering each other or the bottom bar, the viewer bar wraps on narrow panels, and icon-only controls expose screen-reader names.\n\n"
-      },
-      "defaultBranch": "main"
-    },
-    "nukehub-dev/nukebox": {
-      "stars": 10,
-      "forks": 0,
-      "openIssues": 0,
-      "watchers": 10,
-      "contributors": 1,
-      "lastCommitAt": "2024-02-27T04:36:39Z",
-      "lastRelease": {
-        "tag": "v0.1.2",
-        "name": "v0.1.2",
-        "publishedAt": "2023-09-06T15:50:48Z",
-        "url": "https://github.com/nukehub-dev/nukebox/releases/tag/v0.1.2",
-        "body": "## [v0.1.2] - 06/09/2023\r\n\r\n### Added\r\n- Sphinx documentation. (#6 #7)\r\n- ReadTheDocs webpage. (#6 #7)\r\n\r\n### Changed\r\n- Remove ethicalads. (#8 #9)\r\n- Rename `nuclearboy` to `nuclearkid`. (#10)\r\n- Rename NuclearBoy to NuclearKid. (#10 #11)\r\n\r\n### Fixed\r\n- Tab colors. (#13)\r\n\r\n### Documentation\r\n- Updated user guide to install the NuclearKid from releases. (#12)\r\n- Updated welcome page and templates. (#12)\r\n\r\n\r\n**Full Changelog**: https://github.com/ahnaf-tahmid-chowdhury/NuclearKid/compare/v0.1.1...v0.1.2\r\n\r\n[v0.1.2]: https://github.com/ahnaf-tahmid-chowdhury/NuclearKid/releases/tag/v0.1.2"
-      },
-      "defaultBranch": "develop"
-    },
-    "nukehub-dev/nukelab": {
-      "stars": 2,
-      "forks": 0,
-      "openIssues": 22,
-      "watchers": 2,
-      "contributors": 1,
-      "lastCommitAt": "2026-11-27T14:42:50Z",
-      "lastRelease": {
-        "tag": "v2.3.0",
-        "name": "v2.3.0",
-        "publishedAt": "2026-11-24T10:24:05Z",
-        "url": "https://github.com/nukehub-dev/nukelab/releases/tag/v2.3.0",
-        "body": "### Added\n\n- Crash-safe recovery foundation: per-process worker heartbeats with container\n  incarnation identity, fenced operation heartbeats, and active approval reuse.\n  Heartbeat age is an inspection trigger only; it never releases reservations\n  or proves termination by itself.\n- Registry-verified environment identity: bounded OCI/Docker registry\n  resolution with Bearer/Basic authentication, exact platform manifest digest\n  proof, optional registry-verified pulls, and a portable environment\n  fingerprint for cross-install matching. Tag movement never creates a new\n  approval automatically.\n- A range-scoped signed-commit check for pull requests, pushes and release\n  tags, so legacy unsigned history does not block new work.\n- Cross-install environment manifests now match destination approvals by the\n  portable fingerprint only; local-only manifests keep strict local revision\n  matching. Admin operations visibility adds sanitized list/detail views and a\n  proof-only reconcile action with no force path.\n- `doctor` now reports recovery-journal, heartbeat, registry-verification,\n  credential, and legacy-row state without mutating the stack.\n- External Dockerfile base images are now checked by a strict `Base Image\n  Pinning` security job included in `Security Gate`; a weekly review reports\n  upstream tag drift in one tracked issue.\n- Tagged release CI publishes deterministic CycloneDX SBOMs plus build\n  provenance and SBOM attestations for every image, then verifies them with\n  `gh attestation verify`. Normal branch CI does not run the release-only\n  scans.\n- Operators get a read-only cross-owner queue view, and owners get deduplicated\n  recovery attention/completion notifications plus a bounded daily reminder\n  for unresolved recovery-required work. Queue rows include sanitized\n  owner/environment/plan names, requested resources and status summaries; the\n  owner filter uses a directory picker when the operator can read users.\n- Recovery operations show sanitized target and owner names, and environment\n  revision history supports loaded-page portability/revocation filters, search,\n  and copyable full IDs, fingerprints and manifest digests.\n- Recovery metrics and alerts cover worker-heartbeat freshness, recovery-scan\n  health, stalled or recovery-required operations, and registry-verification\n  gaps. Scan freshness is persisted so the backend scrape reports work that ran\n  in the Celery process.\n- Queue `starting` requests are mapped to their launch operation. An orphaned\n  request stays operator-visible until runtime absence is proved, and work is\n  never blindly requeued or cancelled.\n- A backup artifact cleanup interrupted after its durable `delete:<uuid>` claim\n  is recovered only after the claimant is proven stopped; the retry rechecks\n  mounts and either removes the artifact or records `delete_failed`.\n- Volume backup/restore execution now heartbeats under its fenced operation,\n  and proof-backed completion is applied by the reconciler only after artifact\n  and helper-termination checks. The admin UI adds environment-revision and\n  recovery-operation consoles; the console has no force or override path.\n- A launch left `uncertain` by a crash may be adopted as success only when\n  complete runtime and public-readiness proof is available; otherwise it stays\n  protected for operator reconciliation.\n\n### Changed\n\n- Mobile page content and the bottom navigation dock respect iOS safe-area\n  insets, so the last controls remain scrollable above the dock.\n- Recovery scans now use partial indexes matching the active launch, backup and\n  restore selection order. On a 100k/50k/50k seeded journal the three-query\n  p95 dropped from 16.9 ms to 2.4 ms, so the 30-second scan no longer reads\n  completed history.\n- The root README architecture map is now a generated light/dark SVG pair\n  selected by `<picture>`, with local brand icons embedded as data URIs and no\n  CDN or runtime network dependency. The old HTML/PNG source was removed and\n  docs CI verifies the generated SVGs against their checked-in generator.\n\n### Security\n\n- Updated the frontend nginx base to 1.31.9 with Alpine package upgrades, moved\n  the shared environment base to Debian 13.7 and require\n  `nginx >= 1.26.3-3+deb13u11`, and rebuilt the auth sidecar with Go 1.27.4.\n  This picks up the nginx2root and related DSA-6642-1 fixes (CVE-2026-123007,\n  CVE-2026-123633, CVE-2026-121810, CVE-2026-123634, CVE-2026-113425,\n  CVE-2026-118899) plus current Go standard-library fixes.\n- Upgraded Traefik from the end-of-life 3.6 line to 3.7.19, including fixes for\n  the HTTP/1 opaque request-target routing/auth bypass, CONNECT connection-pool\n  poisoning, and ReplacePathRegex traversal advisories. Enabled\n  `global.aliasHeadersStrategy: delete` and bounded monitoring ForwardAuth\n  response bodies.\n- Refreshed frontend lockfile dependencies to clear all `npm audit` findings,\n  including the seroval deserialization issue.\n- Updated the backend runtime base to Python 3.13.18 on Debian 13.7, PyJWT\n  2.14.0, and msgpack 1.2.3, and removed the unused pip/setuptools tools from\n  shipped backend and volume-helper images. Trivy now reports no fixed\n  HIGH/CRITICAL vulnerabilities in either image.\n\n\n## Container images\n\n| Image | Tag |\n|-------|-----|\n| `ghcr.io/nukehub-dev/nukelab-backend` | `2.3.0` |\n| `ghcr.io/nukehub-dev/nukelab-frontend` | `2.3.0` |\n| `ghcr.io/nukehub-dev/nukelab-auth-sidecar` | `2.3.0` |\n| `ghcr.io/nukehub-dev/nukelab-volume-helper` | `2.3.0` |\n| `ghcr.io/nukehub-dev/nukelab-environment-base` | `2.3.0` |\n| `ghcr.io/nukehub-dev/nukelab-environment-conda-base` | `2.3.0` |\n| `ghcr.io/nukehub-dev/nukelab-environment-workspace` | `2.3.0` |\n| `ghcr.io/nukehub-dev/nukelab-environment-dev` | `2.3.0` |\n\nAll images are also tagged as `latest`.\n\n### Pull all images\n\n```bash\ndocker pull ghcr.io/nukehub-dev/nukelab-backend:2.3.0\ndocker pull ghcr.io/nukehub-dev/nukelab-frontend:2.3.0\ndocker pull ghcr.io/nukehub-dev/nukelab-auth-sidecar:2.3.0\ndocker pull ghcr.io/nukehub-dev/nukelab-volume-helper:2.3.0\ndocker pull ghcr.io/nukehub-dev/nukelab-environment-base:2.3.0\ndocker pull ghcr.io/nukehub-dev/nukelab-environment-conda-base:2.3.0\ndocker pull ghcr.io/nukehub-dev/nukelab-environment-workspace:2.3.0\ndocker pull ghcr.io/nukehub-dev/nukelab-environment-dev:2.3.0\n```\n\n### Attestations\n\nOn a successful tagged CI/CD run, build provenance and CycloneDX SBOM attestations\nare published for every image above. The release workflow then verifies all application\nimages and the environment base image with `gh attestation verify`. No SLSA level is claimed.\n\n```bash\ngh attestation verify oci://ghcr.io/nukehub-dev/nukelab-backend@sha256:<digest> --repo nukehub-dev/nukelab\ngh attestation verify oci://ghcr.io/nukehub-dev/nukelab-backend@sha256:<digest> --repo nukehub-dev/nukelab --predicate-type https://cyclonedx.org/bom\n```\n"
-      },
-      "defaultBranch": "main"
-    }
-  },
+  "repos": {},
   "aggregate": {
     "totalRepos": 4,
-    "syncedRepos": 4,
-    "failedRepos": 0,
-    "totalStars": 22,
-    "totalForks": 3,
-    "totalContributors": 4,
-    "totalOpenIssues": 35
+    "syncedRepos": 0,
+    "failedRepos": 4,
+    "totalStars": 0,
+    "totalForks": 0,
+    "totalContributors": 0,
+    "totalOpenIssues": 0
   }
 }
