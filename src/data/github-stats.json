@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-16T16:48:16.051Z",
+  "lastUpdated": "2026-12-16T23:49:34.696Z",
   "maxStaleHours": 24,
   "repos": {
     "nukehub-dev/nucleide": {
@@ -69,11 +69,11 @@
   },
   "aggregate": {
     "totalRepos": 4,
-    "syncedRepos": 4,
-    "failedRepos": 0,
-    "totalStars": 22,
+    "syncedRepos": 3,
+    "failedRepos": 1,
+    "totalStars": 20,
     "totalForks": 3,
-    "totalContributors": 4,
-    "totalOpenIssues": 34
+    "totalContributors": 3,
+    "totalOpenIssues": 14
   }
 }
