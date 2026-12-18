@@ -57,11 +57,16 @@ NAD), and `src/lib/` (own NAD). Also owns `astro.config.mjs`,
   `page-*` and `section-title` utilities in `src/styles/global.css` and
   verify light and dark layouts down to 320px.
 - `src/components/layout/` — site frame: `Header`, `Footer`, `AuthHeader`,
-  `Container`.
+  `Container`. Header dropdowns support hover, click and keyboard activation.
+  Escape returns focus to the trigger when navigating a menu.
 - `src/components/shared/` — global UI/islands: cursor, scroll progress,
   command palette, contact modal/form, newsletter signup, theme toggle, error
   boundary, page loader, GitHub stats overlay, analytics, grain overlay, glass
   context menu.
+  - Keep context menu flyouts reachable by keyboard and treat their portals
+    as part of the parent menu. Escape closes one level at a time.
+  - Alt+P toggles the performance monitor. Support dragging or arrow keys
+    on its move and resize handles. Shift reduces the step to one pixel.
   - Keep the Cursor effects switch below the accent swatches on supported
     desktops. Turning it off restores the native pointer and stops tracking.
     Never hide the native pointer until the overlay has a mouse position.
@@ -71,6 +76,8 @@ NAD), and `src/lib/` (own NAD). Also owns `astro.config.mjs`,
 - `src/components/ui/` — visual primitives: `Button`, `Card`, `Badge`,
   `Tooltip`, `Logo`, `Image`, `SearchInput`, `BrandIcon`, `Input`, `Textarea`,
   `Select`, `Label`, `Checkbox`, `RadioGroup`, `CharacterCount`.
+  Use `DialogTitle` to label shared dialogs. Trap focus only in the active
+  dialog and restore it on close.
 - `src/components/illustrations/` — decorative illustration components.
 - `src/components/status/` — status badges / state indicators.
 - `src/data/` — typed static data: `nav.tsx`, `footer.ts`, and

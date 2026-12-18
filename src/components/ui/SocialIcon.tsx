@@ -14,32 +14,33 @@ const lucideMap: Record<string, React.ComponentType<LucideProps>> = {
   portfolio: Globe,
 };
 
-const brandMap: Record<string, string> = {
-  linkedin: "linkedin",
-  facebook: "facebook",
-  instagram: "instagram",
-  github: "github",
-  gitlab: "gitlab",
-  bitbucket: "bitbucket",
-  stackoverflow: "stackoverflow",
-  youtube: "youtube",
-  mastodon: "mastodon",
-  bluesky: "bluesky",
-  discord: "discord",
-  telegram: "telegram",
-  medium: "medium",
-  tiktok: "tiktok",
-  threads: "threads",
-  x: "x",
-  twitch: "twitch",
-  reddit: "reddit",
-  signal: "signal",
-  whatsapp: "whatsapp",
-  scholar: "googlescholar",
-  orcid: "orcid",
-  researchgate: "researchgate",
-  zotero: "zotero",
-};
+const brandMap: Record<string, React.ComponentProps<typeof BrandIcon>["name"]> =
+  {
+    linkedin: "linkedin",
+    facebook: "facebook",
+    instagram: "instagram",
+    github: "github",
+    gitlab: "gitlab",
+    bitbucket: "bitbucket",
+    stackoverflow: "stackoverflow",
+    youtube: "youtube",
+    mastodon: "mastodon",
+    bluesky: "bluesky",
+    discord: "discord",
+    telegram: "telegram",
+    medium: "medium",
+    tiktok: "tiktok",
+    threads: "threads",
+    x: "x",
+    twitch: "twitch",
+    reddit: "reddit",
+    signal: "signal",
+    whatsapp: "whatsapp",
+    scholar: "googlescholar",
+    orcid: "orcid",
+    researchgate: "researchgate",
+    zotero: "zotero",
+  };
 
 interface SocialIconProps extends LucideProps {
   platform: string;
@@ -49,7 +50,7 @@ export function SocialIcon({ platform, ...props }: SocialIconProps) {
   const key = platform.toLowerCase().replace(/[^a-z]/g, "");
 
   if (brandMap[key]) {
-    return <BrandIcon name={brandMap[key] as any} {...props} />;
+    return <BrandIcon {...props} name={brandMap[key]} />;
   }
 
   const LucideIcon = lucideMap[key];

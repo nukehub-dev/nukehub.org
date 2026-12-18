@@ -21,6 +21,41 @@ export function Header({ projectEntries }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [openDropdown, setOpenDropdown] = React.useState<string | null>(null);
 
+  const dropdown = React.useRef<HTMLDivElement>(null);
+  const hovered = React.useRef(false);
+  const mobileTrigger = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    if (!openDropdown && !mobileOpen) return;
+    const dismiss = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        !dropdown.current?.contains(event.target)
+      ) {
+        setOpenDropdown(null);
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (mobileOpen) {
+        mobileTrigger.current?.focus();
+        setMobileOpen(false);
+      }
+      if (dropdown.current?.contains(document.activeElement)) {
+        dropdown.current.querySelector("button")?.focus();
+      }
+      setOpenDropdown(null);
+    };
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [openDropdown, mobileOpen]);
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 max-[360px]:px-2 sm:px-6 lg:px-8">
@@ -40,19 +75,40 @@ export function Header({ projectEntries }: HeaderProps) {
               {item.children ? (
                 <div
                   className="relative"
-                  onMouseEnter={() => setOpenDropdown(item.title)}
-                  onMouseLeave={() => setOpenDropdown(null)}
+                  ref={openDropdown === item.title ? dropdown : null}
+                  onPointerEnter={(event) => {
+                    if (
+                      event.pointerType !== "mouse" ||
+                      openDropdown === item.title
+                    )
+                      return;
+                    hovered.current = true;
+                    setOpenDropdown(item.title);
+                  }}
+                  onPointerLeave={(event) => {
+                    if (
+                      event.pointerType === "mouse" &&
+                      !event.currentTarget.querySelector(":focus-visible")
+                    ) {
+                      setOpenDropdown(null);
+                    }
+                  }}
                 >
                   <button
                     className={cn(
                       "inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
                       "text-muted-foreground hover:text-foreground hover:bg-accent",
                     )}
-                    onClick={() =>
+                    type="button"
+                    aria-expanded={openDropdown === item.title}
+                    onClick={() => {
                       setOpenDropdown(
-                        openDropdown === item.title ? null : item.title,
-                      )
-                    }
+                        openDropdown === item.title && !hovered.current
+                          ? null
+                          : item.title,
+                      );
+                      hovered.current = false;
+                    }}
                   >
                     <item.icon className="h-4 w-4" />
                     {item.title}
@@ -132,6 +188,8 @@ export function Header({ projectEntries }: HeaderProps) {
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors lg:hidden"
+            ref={mobileTrigger}
+            aria-expanded={mobileOpen}
             aria-label="Toggle menu"
           >
             {mobileOpen ? (

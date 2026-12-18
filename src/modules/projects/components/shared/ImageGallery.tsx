@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { usePrefersReducedMotion } from "@lib/usePrefersReducedMotion";
 import { TiltCard } from "@modules/projects/components/shared/TiltCard";
 import { ThemedImage } from "@modules/projects/components/shared/ThemedImage";
 
@@ -18,7 +19,7 @@ interface ImageGalleryProps {
 export function ImageGallery({ images }: ImageGalleryProps) {
   const [current, setCurrent] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  const [isHovered, setIsHovered] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
 
   const next = useCallback(() => {
     setCurrent((i) => (i + 1) % images.length);
@@ -29,12 +30,12 @@ export function ImageGallery({ images }: ImageGalleryProps) {
   }, [images.length]);
 
   useEffect(() => {
-    if (images.length <= 1 || !isAutoPlaying) return;
+    if (reducedMotion || images.length <= 1 || !isAutoPlaying) return;
     const interval = setInterval(() => {
       setCurrent((i) => (i + 1) % images.length);
     }, 3000);
     return () => clearInterval(interval);
-  }, [images.length, isAutoPlaying]);
+  }, [images.length, isAutoPlaying, reducedMotion]);
 
   const handlePrev = () => {
     setIsAutoPlaying(false);
@@ -50,8 +51,7 @@ export function ImageGallery({ images }: ImageGalleryProps) {
     <div className="flex flex-col items-center w-full">
       <div
         className="relative w-full group"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        onFocusCapture={() => setIsAutoPlaying(false)}
       >
         <TiltCard tiltAmount={5}>
           <div className="rounded-xl border border-border/60 overflow-hidden shadow-2xl shadow-primary/5 bg-background">
@@ -99,26 +99,22 @@ export function ImageGallery({ images }: ImageGalleryProps) {
           </div>
         </TiltCard>
 
-        {/* Navigation - Hidden on desktop unless hovered */}
+        {/* Navigation - Show desktop controls on hover or keyboard focus */}
         {images.length > 1 && (
           <>
             <button
               type="button"
+              aria-label="Previous image"
               onClick={handlePrev}
-              className={`absolute left-4 top-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md border border-white/10 transition-all hover:bg-black/70 hover:scale-110 active:scale-95 z-10
-                lg:opacity-0 lg:group-hover:opacity-100 lg:transition-opacity lg:duration-300
-                ${isHovered ? "opacity-100" : "opacity-100 lg:opacity-0"}
-              `}
+              className="absolute left-4 top-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md border border-white/10 transition-all hover:bg-black/70 hover:scale-110 active:scale-95 z-10 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 lg:transition-opacity lg:duration-300"
             >
               <ChevronLeft className="h-6 w-6" />
             </button>
             <button
               type="button"
+              aria-label="Next image"
               onClick={handleNext}
-              className={`absolute right-4 top-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md border border-white/10 transition-all hover:bg-black/70 hover:scale-110 active:scale-95 z-10
-                lg:opacity-0 lg:group-hover:opacity-100 lg:transition-opacity lg:duration-300
-                ${isHovered ? "opacity-100" : "opacity-100 lg:opacity-0"}
-              `}
+              className="absolute right-4 top-1/2 -translate-y-1/2 flex h-12 w-12 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md border border-white/10 transition-all hover:bg-black/70 hover:scale-110 active:scale-95 z-10 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 lg:transition-opacity lg:duration-300"
             >
               <ChevronRight className="h-6 w-6" />
             </button>

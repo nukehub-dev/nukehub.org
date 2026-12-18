@@ -161,10 +161,15 @@ export function Tooltip({
     <>
       <span
         ref={childRef}
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onFocus={show}
-        onBlur={hide}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") show();
+        }}
+        onPointerLeave={hide}
+        onFocusCapture={show}
+        onBlurCapture={hide}
+        onKeyDownCapture={(event) => {
+          if (event.key === "Escape") hide();
+        }}
         className="inline-flex"
       >
         {children}
@@ -172,6 +177,7 @@ export function Tooltip({
       {visible &&
         createPortal(
           <div
+            role="tooltip"
             ref={tooltipRef}
             className={cn(
               "px-2.5 py-1.5 rounded-lg text-xs font-medium shadow-xl pointer-events-none z-[9999]",

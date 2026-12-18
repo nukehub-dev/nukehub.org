@@ -37,6 +37,45 @@ function saveState(s: MonitorState) {
   }
 }
 
+function usePanelHandle(adjust: (dx: number, dy: number) => void) {
+  const drag = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  return {
+    onPointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+      if (!event.isPrimary || event.button !== 0) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      drag.current = {
+        x: event.clientX,
+        y: event.clientY,
+        pointerId: event.pointerId,
+      };
+    },
+    onPointerMove(event: React.PointerEvent<HTMLButtonElement>) {
+      const point = drag.current;
+      if (!point || point.pointerId !== event.pointerId) return;
+      adjust(event.clientX - point.x, event.clientY - point.y);
+      point.x = event.clientX;
+      point.y = event.clientY;
+    },
+    onLostPointerCapture() {
+      drag.current = null;
+    },
+    onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
+      const step = event.shiftKey ? 1 : 10;
+      const dx =
+        event.key === "ArrowRight"
+          ? step
+          : event.key === "ArrowLeft"
+            ? -step
+            : 0;
+      const dy =
+        event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0;
+      if (!dx && !dy) return;
+      event.preventDefault();
+      adjust(dx, dy);
+    },
+  };
+}
+
 export function PerformanceMonitor() {
   const [isVisible, setIsVisible] = useState(false);
   const [fps, setFps] = useState(0);
@@ -71,22 +110,8 @@ export function PerformanceMonitor() {
   });
   const [minimized, setMinimized] = useState(initialState.minimized);
 
-  const panelRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{
-    dragging: boolean;
-    startX: number;
-    startY: number;
-    initX: number;
-    initY: number;
-  } | null>(null);
-  const resizeRef = useRef<{
-    resizing: boolean;
-    startX: number;
-    startY: number;
-    initW: number;
-    initH: number;
-  } | null>(null);
-
+  const moveHandle = useRef<HTMLButtonElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
   useEffect(() => {
     stateRef.current = {
       ...stateRef.current,
@@ -101,6 +126,9 @@ export function PerformanceMonitor() {
 
   // FPS tracking
   useEffect(() => {
+    if (!isVisible) return;
+    lastTimeRef.current = 0;
+    frameCountRef.current = 0;
     const loop = (timestamp: number) => {
       if (lastTimeRef.current === 0) {
         lastTimeRef.current = timestamp;
@@ -136,9 +164,10 @@ export function PerformanceMonitor() {
         frameCountRef.current = 0;
         lastFpsUpdateRef.current = timestamp;
 
-        const perf = performance as any;
-        if (perf.memory)
-          setMemory(Math.round(perf.memory.usedJSHeapSize / 1048576));
+        const { memory } = performance as Performance & {
+          memory?: { usedJSHeapSize: number };
+        };
+        if (memory) setMemory(Math.round(memory.usedJSHeapSize / 1048576));
         setDomNodes(document.querySelectorAll("*").length);
         setLayoutShifts(layoutShiftsRef.current);
       }
@@ -146,7 +175,7 @@ export function PerformanceMonitor() {
     };
     rafRef.current = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafRef.current);
-  }, []);
+  }, [isVisible]);
 
   // Sparkline
   useEffect(() => {
@@ -237,11 +266,12 @@ export function PerformanceMonitor() {
     try {
       observer = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          if ((entry as any).hadRecentInput) continue;
-          layoutShiftsRef.current += (entry as any).value || 0;
+          if ("hadRecentInput" in entry && entry.hadRecentInput) continue;
+          if ("value" in entry && typeof entry.value === "number")
+            layoutShiftsRef.current += entry.value;
         }
       });
-      observer.observe({ type: "layout-shift", buffered: true } as any);
+      observer.observe({ type: "layout-shift", buffered: true });
     } catch {
       /* unsupported */
     }
@@ -253,12 +283,21 @@ export function PerformanceMonitor() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && (e.key === "p" || e.key === "P")) {
         e.preventDefault();
+        if (!isVisible && document.activeElement instanceof HTMLElement)
+          previousFocus.current = document.activeElement;
         setIsVisible((v) => !v);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [isVisible]);
+
+  useEffect(() => {
+    if (!isVisible) return;
+    moveHandle.current?.focus({ preventScroll: true });
+    const previous = previousFocus.current;
+    return () => previous?.focus({ preventScroll: true });
+  }, [isVisible]);
 
   // Web Vitals
   useEffect(() => {
@@ -283,70 +322,25 @@ export function PerformanceMonitor() {
     return () => clearTimeout(t);
   }, []);
 
-  // Drag
-  const onDragStart = useCallback(
-    (e: React.MouseEvent) => {
-      if ((e.target as HTMLElement).closest("[data-no-drag]")) return;
-      dragRef.current = {
-        dragging: true,
-        startX: e.clientX,
-        startY: e.clientY,
-        initX: pos.x,
-        initY: pos.y,
-      };
-      document.body.style.userSelect = "none";
-      document.body.style.cursor = "grabbing";
-    },
-    [pos.x, pos.y],
-  );
+  // Both handles share the same bounds for pointer and keyboard movement.
+  const adjust = (action: "move" | "resize", dx: number, dy: number) => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    if (action === "move") {
+      setPos(({ x, y }) => ({
+        x: Math.max(0, Math.min(width - size.w, x + dx)),
+        y: Math.max(0, Math.min(height - (minimized ? 44 : size.h), y + dy)),
+      }));
+    } else {
+      setSize(({ w, h }) => ({
+        w: Math.max(240, Math.min(width - pos.x, w + dx)),
+        h: Math.max(160, Math.min(height - pos.y, h + dy)),
+      }));
+    }
+  };
 
-  // Resize
-  const onResizeStart = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation();
-      resizeRef.current = {
-        resizing: true,
-        startX: e.clientX,
-        startY: e.clientY,
-        initW: size.w,
-        initH: size.h,
-      };
-      document.body.style.userSelect = "none";
-      document.body.style.cursor = "nwse-resize";
-    },
-    [size.w, size.h],
-  );
-
-  useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      if (dragRef.current?.dragging) {
-        const d = dragRef.current;
-        setPos({
-          x: d.initX + (e.clientX - d.startX),
-          y: d.initY + (e.clientY - d.startY),
-        });
-      }
-      if (resizeRef.current?.resizing) {
-        const r = resizeRef.current;
-        setSize({
-          w: Math.max(240, r.initW + (e.clientX - r.startX)),
-          h: Math.max(160, r.initH + (e.clientY - r.startY)),
-        });
-      }
-    };
-    const onUp = () => {
-      dragRef.current = null;
-      resizeRef.current = null;
-      document.body.style.userSelect = "";
-      document.body.style.cursor = "";
-    };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-  }, []);
+  const moveProps = usePanelHandle((dx, dy) => adjust("move", dx, dy));
+  const resizeProps = usePanelHandle((dx, dy) => adjust("resize", dx, dy));
 
   const getFpsColor = useCallback((value: number) => {
     if (value >= 55) return "text-emerald-400";
@@ -372,7 +366,8 @@ export function PerformanceMonitor() {
 
   return (
     <div
-      ref={panelRef}
+      role="region"
+      aria-label="Performance monitor"
       className="fixed z-[9999] rounded-xl border border-white/[0.08] bg-[#0a0a0a]/90 backdrop-blur-xl text-slate-200 shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)] font-mono text-[11px] flex flex-col overflow-hidden"
       style={{
         left: pos.x,
@@ -384,11 +379,14 @@ export function PerformanceMonitor() {
       }}
     >
       {/* Header */}
-      <div
-        className="flex items-center justify-between px-3.5 py-2.5 border-b border-white/[0.06] cursor-grab active:cursor-grabbing shrink-0 bg-white/[0.02]"
-        onMouseDown={onDragStart}
-      >
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-white/[0.06] shrink-0 bg-white/[0.02]">
+        <button
+          type="button"
+          ref={moveHandle}
+          aria-label="Move performance monitor with arrow keys or drag"
+          {...moveProps}
+          className="flex flex-1 touch-none cursor-grab items-center gap-2 active:cursor-grabbing"
+        >
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-40" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -396,8 +394,8 @@ export function PerformanceMonitor() {
           <span className="font-semibold tracking-wider text-slate-300 text-[10px] uppercase select-none">
             Perf Monitor
           </span>
-        </div>
-        <div className="flex items-center gap-0.5" data-no-drag>
+        </button>
+        <div className="flex items-center gap-0.5">
           <Tooltip content={minimized ? "Expand" : "Minimize"}>
             <button
               onClick={() => setMinimized((m) => !m)}
@@ -535,9 +533,11 @@ export function PerformanceMonitor() {
       {/* Resize handle */}
       {!minimized && (
         <Tooltip content="Resize">
-          <div
-            className="absolute bottom-0 right-0 w-6 h-6 cursor-nwse-resize group"
-            onMouseDown={onResizeStart}
+          <button
+            type="button"
+            aria-label="Resize performance monitor with arrow keys or drag"
+            className="absolute bottom-0 right-0 w-8 h-8 touch-none cursor-nwse-resize group focus-visible:outline-offset-[-3px]"
+            {...resizeProps}
           >
             {/* Visible resize grip */}
             <svg
@@ -549,9 +549,7 @@ export function PerformanceMonitor() {
             >
               <path d="M11 11h2v2h-2zM7 11h2v2H7zM11 7h2v2h-2z" opacity="0.6" />
             </svg>
-            {/* Larger invisible hit area for easier grabbing */}
-            <div className="absolute bottom-0 right-0 w-10 h-10" />
-          </div>
+          </button>
         </Tooltip>
       )}
     </div>

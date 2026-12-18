@@ -89,6 +89,8 @@ All files under `src/modules/survey/**` and the routes
   defined in the survey YAML.
 - The submissions table is built with `@tanstack/react-table` and supports
   searching, sorting, toggling column visibility, and choosing the page size.
+  Default to newest submissions first within each page. Keep sorting and
+  opening a response keyboard accessible via the column headers and row IDs.
   Each card and table row opens a modal with the full response rendered as
   question/answer pairs.
 - The stats panel renders an interactive daily-response bar chart with

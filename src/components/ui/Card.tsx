@@ -1,62 +1,73 @@
 import * as React from "react";
 import { cn } from "@lib/utils";
-import { motion } from "framer-motion";
+import { motion, type HTMLMotionProps } from "framer-motion";
 
-interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+type CardProps = {
   variant?: "default" | "subtle" | "outlined" | "bubble";
-  interactive?: boolean;
-}
+} & (
+  | ({ interactive: true } & HTMLMotionProps<"div">)
+  | ({ interactive?: false } & React.HTMLAttributes<HTMLDivElement>)
+);
 
-const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  (
-    { className, variant = "default", interactive = false, children, ...props },
-    ref,
-  ) => {
-    const baseStyles = "rounded-xl border text-card-foreground";
+const Card = React.forwardRef<HTMLDivElement, CardProps>((options, ref) => {
+  const baseStyles = "rounded-xl border text-card-foreground";
 
-    const variants = {
-      default: "bg-card border-border/50 shadow-sm",
-      subtle: "bg-card/50 border-transparent",
-      outlined: "bg-transparent border-border",
-      bubble: "bubble border-transparent",
-    };
+  const variants = {
+    default: "bg-card border-border/50 shadow-sm",
+    subtle: "bg-card/50 border-transparent",
+    outlined: "bg-transparent border-border",
+    bubble: "bubble border-transparent",
+  };
 
-    if (interactive) {
-      return (
-        <motion.div
-          ref={ref}
-          className={cn(baseStyles, variants[variant], className)}
-          initial={{ opacity: 0, scale: 0.96, y: 15 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{
-            type: "spring",
-            stiffness: 120,
-            damping: 14,
-            duration: 0.4,
-          }}
-          whileHover={{
-            y: -4,
-            boxShadow: "0 12px 24px -8px rgba(0,0,0,0.12)",
-            transition: { type: "spring", stiffness: 300, damping: 20 },
-          }}
-          {...(props as any)}
-        >
-          {children}
-        </motion.div>
-      );
-    }
-
+  if (options.interactive) {
+    const {
+      className,
+      variant = "default",
+      interactive: _interactive,
+      children,
+      ...props
+    } = options;
     return (
-      <div
+      <motion.div
         ref={ref}
         className={cn(baseStyles, variants[variant], className)}
+        initial={{ opacity: 0, scale: 0.96, y: 15 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{
+          type: "spring",
+          stiffness: 120,
+          damping: 14,
+          duration: 0.4,
+        }}
+        whileHover={{
+          y: -4,
+          boxShadow: "0 12px 24px -8px rgba(0,0,0,0.12)",
+          transition: { type: "spring", stiffness: 300, damping: 20 },
+        }}
         {...props}
       >
         {children}
-      </div>
+      </motion.div>
     );
-  },
-);
+  }
+
+  const {
+    className,
+    variant = "default",
+    interactive: _interactive,
+    children,
+    ...props
+  } = options;
+  return (
+    <div
+      ref={ref}
+      className={cn(baseStyles, variants[variant], className)}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+});
 Card.displayName = "Card";
 
 const CardHeader = React.forwardRef<
@@ -74,12 +85,14 @@ CardHeader.displayName = "CardHeader";
 const CardTitle = React.forwardRef<
   HTMLHeadingElement,
   React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => (
   <h3
     ref={ref}
     className={cn("font-semibold leading-none tracking-tight", className)}
     {...props}
-  />
+  >
+    {children}
+  </h3>
 ));
 CardTitle.displayName = "CardTitle";
 

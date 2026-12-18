@@ -2,6 +2,8 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Quote, ChevronLeft, ChevronRight } from "lucide-react";
+import { usePrefersReducedMotion } from "@lib/usePrefersReducedMotion";
+
 interface Testimonial {
   quote: string;
   author: string;
@@ -62,8 +64,8 @@ function CarouselCard({
 
   return (
     <div
-      onClick={onClick}
-      className={`bubble absolute left-1/2 top-1/2 -ml-[42.5vw] -mt-[190px] w-[85vw] cursor-pointer overflow-hidden rounded-2xl border transition-all duration-500 sm:w-[400px] sm:-ml-[200px] sm:-mt-[200px] ${
+      inert={t.opacity <= 0.3}
+      className={`bubble absolute left-1/2 top-1/2 -ml-[42.5vw] -mt-[190px] w-[85vw] overflow-hidden rounded-2xl border transition-all duration-500 sm:w-[400px] sm:-ml-[200px] sm:-mt-[200px] ${
         isActive
           ? "border-border/60 shadow-2xl shadow-primary/[0.08]"
           : "border-border/20 shadow-lg"
@@ -83,6 +85,15 @@ function CarouselCard({
           "color-mix(in oklch, var(--glass-base, var(--bg-surface)) 35%, transparent)",
       }}
     >
+      {t.opacity > 0.3 && (
+        <button
+          type="button"
+          aria-pressed={isActive}
+          aria-label={`Show testimonial by ${testimonial.author}`}
+          className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-offset-[-4px]"
+          onClick={onClick}
+        />
+      )}
       {/* Content */}
       <div className="relative flex h-full flex-col p-6 sm:p-8">
         {/* Quote icon */}
@@ -124,9 +135,10 @@ export function TestimonialCarousel({
   testimonials,
 }: TestimonialCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const reducedMotion = usePrefersReducedMotion();
   const [isMobile, setIsMobile] = useState(false);
-  const autoPlayRef = useRef<ReturnType<typeof setInterval>>(undefined);
   const touchStartX = useRef(0);
 
   // Detect mobile viewport
@@ -149,15 +161,12 @@ export function TestimonialCarousel({
 
   // Auto-play
   useEffect(() => {
-    if (!isAutoPlaying) return;
-    autoPlayRef.current = setInterval(() => {
+    if (reducedMotion || hovered || focused || testimonials.length < 2) return;
+    const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % testimonials.length);
     }, 5000);
-    return () => clearInterval(autoPlayRef.current);
-  }, [isAutoPlaying, testimonials.length]);
-
-  const handleMouseEnter = () => setIsAutoPlaying(false);
-  const handleMouseLeave = () => setIsAutoPlaying(true);
+    return () => clearInterval(interval);
+  }, [reducedMotion, hovered, focused, testimonials.length]);
 
   // Touch swipe
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -174,11 +183,15 @@ export function TestimonialCarousel({
     }
   };
 
+  if (!testimonials.length) return null;
+
   return (
     <div
       className="relative mx-auto w-full max-w-5xl select-none"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={() => setFocused(false)}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -204,14 +217,14 @@ export function TestimonialCarousel({
       <button
         onClick={goPrev}
         className="absolute left-2 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-border/40 bg-background/60 p-2.5 text-muted-foreground backdrop-blur-md transition-all hover:border-primary/30 hover:text-primary sm:block sm:left-4 lg:-left-24 xl:-left-40"
-        aria-label="Previous"
+        aria-label="Previous testimonial"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
       <button
         onClick={goNext}
         className="absolute right-2 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-border/40 bg-background/60 p-2.5 text-muted-foreground backdrop-blur-md transition-all hover:border-primary/30 hover:text-primary sm:block sm:right-4 lg:-right-24 xl:-right-40"
-        aria-label="Next"
+        aria-label="Next testimonial"
       >
         <ChevronRight className="h-5 w-5" />
       </button>
@@ -223,6 +236,7 @@ export function TestimonialCarousel({
             key={i}
             onClick={() => goTo(i)}
             className="inline-flex h-6 w-6 items-center justify-center rounded-full"
+            aria-current={i === activeIndex ? "true" : undefined}
             aria-label={`Go to testimonial ${i + 1}`}
           >
             <span

@@ -8,7 +8,7 @@ import TurndownService from "turndown";
 const EXACT_SKIP = new Set(["404.html", "silent-check-sso.html", "rss.xml"]);
 
 /** HTML tags that have no semantic content value — remove before conversion. */
-const REMOVE_TAGS = [
+const REMOVE_TAGS = new Set([
   "script",
   "style",
   "noscript",
@@ -19,7 +19,7 @@ const REMOVE_TAGS = [
   "button",
   "dialog",
   "template",
-];
+]);
 
 /**
  * UI-chrome class substrings — any element whose `class` contains one of these
@@ -109,14 +109,6 @@ function collapseBlankLines(md: string): string {
   );
 }
 
-/** Turndown operates on a DOM. The class attribute can be either a string or a DOMTokenList. */
-function classString(node: any): string {
-  const cls = (node as any).className;
-  if (typeof cls === "string") return cls;
-  if (cls && typeof (cls as any).toString === "function") return String(cls);
-  return "";
-}
-
 export default function markdownNegotiation(): AstroIntegration {
   return {
     name: "markdown-negotiation",
@@ -129,22 +121,18 @@ export default function markdownNegotiation(): AstroIntegration {
           emDelimiter: "*",
           linkStyle: "inlined",
         });
-        turndown.remove(REMOVE_TAGS as any);
+        turndown.remove((node) => REMOVE_TAGS.has(node.nodeName.toLowerCase()));
 
         // ---- Rule: drop UI chrome, aria-hidden decorations, stat placeholders ----
         turndown.addRule("dropChrome", {
           filter(node) {
             if (node.nodeType !== 1) return false;
-            const el = node as HTMLElement;
-            if (el.getAttribute && el.getAttribute("aria-hidden") === "true") {
-              return true;
-            }
-            const id = el.id || "";
-            if (typeof id === "string" && id.startsWith("stat-")) return true;
-            const cls = classString(el);
-            if (cls && CHROME_CLASS_SUBSTRINGS.some((s) => cls.includes(s)))
-              return true;
-            return false;
+            if (node.getAttribute("aria-hidden") === "true") return true;
+            if (node.id?.startsWith("stat-")) return true;
+            const classes = node.getAttribute("class") ?? "";
+            return CHROME_CLASS_SUBSTRINGS.some((name) =>
+              classes.includes(name),
+            );
           },
           replacement() {
             return "";
@@ -159,13 +147,12 @@ export default function markdownNegotiation(): AstroIntegration {
         turndown.addRule("unwrapCardAnchor", {
           filter(node) {
             if (node.nodeType !== 1) return false;
-            if ((node as HTMLElement).tagName?.toLowerCase() !== "a")
-              return false;
-            const href = (node as HTMLElement).getAttribute("href");
+            if (node.nodeName.toLowerCase() !== "a") return false;
+            const href = node.getAttribute("href");
             if (!href || href.startsWith("#")) return false;
             for (const child of Array.from(node.childNodes)) {
               if (child.nodeType === 1) {
-                const tag = (child as HTMLElement).tagName?.toLowerCase();
+                const tag = child.nodeName.toLowerCase();
                 if (tag && BLOCK_TAGS_IN_ANCHOR.has(tag)) return true;
               }
             }
@@ -188,8 +175,7 @@ export default function markdownNegotiation(): AstroIntegration {
         turndown.addRule("iconOnlyAnchor", {
           filter(node) {
             if (node.nodeType !== 1) return false;
-            if ((node as HTMLElement).tagName?.toLowerCase() !== "a")
-              return false;
+            if (node.nodeName.toLowerCase() !== "a") return false;
             const text = (node.textContent || "").trim();
             if (text.length > 0) return false;
             const imgs = node.querySelectorAll

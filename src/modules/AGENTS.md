@@ -31,6 +31,8 @@ their own islands.
   while loading and hides entirely when the feed is unreachable),
   testimonials carousel, mission strip, CTA. Keep the existing YAML
   descriptions when changing the visual design.
+  - Pause testimonial rotation during hover or keyboard focus. Respect
+    reduced motion by disabling autoplay.
   - `components/three/ReactorCanvas` stages the automatic tokamak opening,
     PWR at Mission and W7-X at Integrations. Scrolling reveals each figure.
     Keep the sequence free of manual model selection. Use the site accent
@@ -57,6 +59,8 @@ their own islands.
   - `nuke-analytics/components/NukeAnalyticsPage.tsx`
   - `nrms/components/NrmsPage.tsx`
   - Reveal the product screenshot once with a theme-accent sweep.
+  - Show gallery controls on keyboard focus and hover. Stop autoplay on
+    focus or manual navigation. Disable autoplay and tilt for reduced motion.
   - `components/` holds shared project UI (`ProjectsFilterGrid`,
     `IntegrationsFilter`, and the `shared/` product introductions, feature
     lists and stats). Counters start at zero and respect reduced motion

@@ -12,7 +12,7 @@ export function ParticlesDebug() {
   const { eventReceived } = useEventProbe(wrapperRef);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handlePointerMove = (e: React.PointerEvent) => {
     setMousePos({ x: e.clientX, y: e.clientY });
   };
 
@@ -67,7 +67,7 @@ export function ParticlesDebug() {
         <div
           ref={wrapperRef}
           className="h-full w-full"
-          onMouseMove={handleMouseMove}
+          onPointerMove={handlePointerMove}
         >
           <Canvas
             dpr={[1, 2]}

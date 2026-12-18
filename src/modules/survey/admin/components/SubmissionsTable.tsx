@@ -32,6 +32,7 @@ import {
 } from "@tanstack/react-table";
 import { Button } from "@components/ui/Button";
 import { ConfirmDialog } from "@components/ui/Dialog";
+import { useFocusTrap } from "@lib/useFocusTrap";
 import { cn } from "@lib/utils";
 import type { Submission } from "../types";
 import type { QuestionMeta } from "../lib/survey-metadata";
@@ -52,6 +53,7 @@ interface SubmissionsTableProps {
   onDeleted?: () => void;
 }
 
+const SUBMITTED_COLUMN = "__meta_submittedAt";
 const LIMIT_OPTIONS = [10, 20, 50, 100];
 
 export function SubmissionsTable({
@@ -70,7 +72,7 @@ export function SubmissionsTable({
 }: SubmissionsTableProps) {
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [sorting, setSorting] = React.useState<SortingState>([
-    { id: "submittedAt", desc: true },
+    { id: SUBMITTED_COLUMN, desc: true },
   ]);
   const [columnVisibility, setColumnVisibility] = React.useState<
     Record<string, boolean>
@@ -136,6 +138,11 @@ export function SubmissionsTable({
               table.toggleAllPageRowsSelected();
             }}
             aria-label="Select all rows"
+            aria-pressed={
+              table.getIsSomePageRowsSelected()
+                ? "mixed"
+                : table.getIsAllPageRowsSelected()
+            }
           >
             {table.getIsAllPageRowsSelected() && <Check size={12} />}
           </button>
@@ -148,7 +155,8 @@ export function SubmissionsTable({
               e.stopPropagation();
               row.toggleSelected();
             }}
-            aria-label="Select row"
+            aria-label={`Select response ${row.id}`}
+            aria-pressed={row.getIsSelected()}
           >
             {row.getIsSelected() && <Check size={12} />}
           </button>
@@ -161,14 +169,23 @@ export function SubmissionsTable({
         accessorFn: (row) => row.id,
         header: "ID",
         cell: (info) => (
-          <span className="font-mono text-muted-foreground">
+          <button
+            type="button"
+            className="font-mono text-muted-foreground hover:underline"
+            aria-label={`View response ${info.row.id}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              setSelectedSubmission(info.row.original);
+            }}
+          >
             #{info.getValue<number>()}
-          </span>
+          </button>
         ),
         size: 64,
       },
       {
-        id: "__meta_submittedAt",
+        id: SUBMITTED_COLUMN,
+        sortDescFirst: true,
         accessorFn: (row) => row.submittedAt,
         header: "Submitted",
         cell: (info) => (
@@ -301,12 +318,14 @@ export function SubmissionsTable({
             type="text"
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
+            aria-label="Search responses"
             placeholder="Search responses..."
             className="h-9 w-full rounded-lg border border-input bg-input/80 pl-9 pr-8 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/50"
           />
           {globalFilter && (
             <button
               type="button"
+              aria-label="Clear search"
               onClick={() => setGlobalFilter("")}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 hover:bg-accent"
             >
@@ -432,30 +451,42 @@ export function SubmissionsTable({
                   key={headerGroup.id}
                   className="border-b border-border/50 transition-colors"
                 >
-                  {headerGroup.headers.map((header) => (
-                    <th
-                      key={header.id}
-                      className={cn(
-                        "h-10 px-2 text-left align-middle font-medium text-muted-foreground sm:px-4",
-                        header.column.getCanSort() &&
-                          "cursor-pointer select-none hover:text-foreground",
-                      )}
-                      style={{ width: header.getSize() }}
-                      onClick={header.column.getToggleSortingHandler()}
-                    >
-                      <div className="flex items-center gap-1 whitespace-nowrap">
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )}
-                        {header.column.getCanSort() && (
-                          <SortIcon sorted={header.column.getIsSorted()} />
+                  {headerGroup.headers.map((header) => {
+                    const sorted = header.column.getIsSorted();
+                    const label = header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        );
+                    return (
+                      <th
+                        key={header.id}
+                        className="h-10 px-2 text-left align-middle font-medium text-muted-foreground sm:px-4"
+                        style={{ width: header.getSize() }}
+                        aria-sort={
+                          sorted === "asc"
+                            ? "ascending"
+                            : sorted === "desc"
+                              ? "descending"
+                              : undefined
+                        }
+                      >
+                        {header.column.getCanSort() ? (
+                          <button
+                            type="button"
+                            className="flex h-10 w-full items-center gap-1 whitespace-nowrap hover:text-foreground"
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
+                            {label}
+                            <SortIcon sorted={sorted} />
+                          </button>
+                        ) : (
+                          label
                         )}
-                      </div>
-                    </th>
-                  ))}
+                      </th>
+                    );
+                  })}
                 </tr>
               ))}
             </thead>
@@ -669,7 +700,7 @@ export function SubmissionsTable({
       />
 
       <SubmissionModal
-        submission={selectedSubmission}
+        submission={showDeleteDialog ? null : selectedSubmission}
         questionMap={questionMap}
         onClose={() => setSelectedSubmission(null)}
         onDelete={canDelete ? handleDeleteSingle : undefined}
@@ -792,6 +823,7 @@ function SubmissionModal({
   onDelete?: (id: number) => Promise<void>;
   isDeleting?: boolean;
 }) {
+  const dialogRef = useFocusTrap<HTMLDivElement>(!!submission);
   if (!submission) return null;
 
   const questionIds =
@@ -809,6 +841,10 @@ function SubmissionModal({
         onClick={onClose}
       >
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Response #${submission.id}`}
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -853,6 +889,7 @@ function SubmissionModal({
               )}
               <button
                 type="button"
+                aria-label="Close response"
                 onClick={onClose}
                 className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >

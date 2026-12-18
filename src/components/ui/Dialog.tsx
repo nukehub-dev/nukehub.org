@@ -1,6 +1,7 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { useFocusTrap } from "@lib/useFocusTrap";
 import { cn } from "@lib/utils";
 import { Button } from "./Button";
 
@@ -12,6 +13,7 @@ interface DialogProps {
 
 const DialogContext = React.createContext<{
   open: boolean;
+  titleId: string;
   onOpenChange: (open: boolean) => void;
 } | null>(null);
 
@@ -24,9 +26,10 @@ function useDialog() {
 }
 
 export function Dialog({ open, onOpenChange, children }: DialogProps) {
+  const titleId = React.useId();
   const value = React.useMemo(
-    () => ({ open, onOpenChange: onOpenChange ?? (() => {}) }),
-    [open, onOpenChange],
+    () => ({ open, titleId, onOpenChange: onOpenChange ?? (() => {}) }),
+    [open, titleId, onOpenChange],
   );
 
   return (
@@ -41,7 +44,8 @@ export function DialogContent({
   children: React.ReactNode;
   className?: string;
 }) {
-  const { open, onOpenChange } = useDialog();
+  const { open, titleId, onOpenChange } = useDialog();
+  const dialogRef = useFocusTrap<HTMLDivElement>(open);
 
   React.useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -66,6 +70,10 @@ export function DialogContent({
           onClick={() => onOpenChange(false)}
         >
           <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -106,7 +114,10 @@ export function DialogTitle({
   className?: string;
 }) {
   return (
-    <h2 className={cn("text-lg font-semibold text-foreground", className)}>
+    <h2
+      id={useDialog().titleId}
+      className={cn("text-lg font-semibold text-foreground", className)}
+    >
       {children}
     </h2>
   );

@@ -20,11 +20,17 @@ import { cn } from "@lib/utils";
 /* ───────────────────────────────────────────────────────────
    Context – lets items signal "close me"
    ─────────────────────────────────────────────────────────── */
+const firstAction = "button:not(:disabled), a[href]";
+
 interface ContextMenuCtx {
+  menuId: string;
   close: () => void;
 }
 
-const ContextMenuContext = createContext<ContextMenuCtx>({ close: () => {} });
+const ContextMenuContext = createContext<ContextMenuCtx>({
+  close: () => {},
+  menuId: "",
+});
 
 /* ───────────────────────────────────────────────────────────
    GlassContextMenu
@@ -46,6 +52,7 @@ export function GlassContextMenu({
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [adjustedPos, setAdjustedPos] = useState({ x: 0, y: 0 });
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuId = React.useId();
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -83,31 +90,47 @@ export function GlassContextMenu({
   useEffect(() => {
     if (!isOpen) return;
 
-    const handleClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+    const previous = document.activeElement;
+    menuRef.current
+      ?.querySelector<HTMLElement>(firstAction)
+      ?.focus({ preventScroll: true });
+
+    // The flyouts are portaled to the body to escape the backdrop filter.
+    const dismissOutside = (e: Event) => {
+      if (
+        e.target instanceof Element &&
+        e.target
+          .closest("[data-context-menu]")
+          ?.getAttribute("data-context-menu") !== menuId
+      ) {
         setIsOpen(false);
       }
     };
 
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      setIsOpen(false);
+      if (previous instanceof HTMLElement)
+        previous.focus({ preventScroll: true });
     };
 
     const handleScroll = () => setIsOpen(false);
     const handleResize = () => setIsOpen(false);
 
-    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
     document.addEventListener("keydown", handleKey);
     window.addEventListener("scroll", handleScroll, true);
     window.addEventListener("resize", handleResize);
 
     return () => {
-      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
       document.removeEventListener("keydown", handleKey);
       window.removeEventListener("scroll", handleScroll, true);
       window.removeEventListener("resize", handleResize);
     };
-  }, [isOpen]);
+  }, [isOpen, menuId]);
 
   useEffect(() => {
     if (!isOpen || !menuRef.current) return;
@@ -138,9 +161,10 @@ export function GlassContextMenu({
   const menu = (
     <AnimatePresence>
       {isOpen && (
-        <ContextMenuContext.Provider value={{ close }}>
+        <ContextMenuContext.Provider value={{ close, menuId }}>
           <motion.div
             ref={menuRef}
+            data-context-menu={menuId}
             initial={{ opacity: 0, scale: 0.88, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -6 }}
@@ -322,7 +346,9 @@ export function ContextMenuSub({
   children,
 }: ContextMenuSubProps) {
   const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLDivElement>(null);
+  const { menuId } = useContext(ContextMenuContext);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const focusOnOpen = useRef(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [subPos, setSubPos] = useState({ x: 0, y: 0 });
   const [ready, setReady] = useState(false);
@@ -358,6 +384,12 @@ export function ContextMenuSub({
 
     setSubPos({ x, y });
     setReady(true);
+    if (focusOnOpen.current) {
+      menuRef.current
+        .querySelector<HTMLElement>(firstAction)
+        ?.focus({ preventScroll: true });
+      focusOnOpen.current = false;
+    }
   }, [open]);
 
   const scheduleShow = useCallback(() => {
@@ -369,7 +401,9 @@ export function ContextMenuSub({
   const scheduleHide = useCallback(() => {
     clearTimeout(showTimer.current);
     clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => setOpen(false), 150);
+    hideTimer.current = setTimeout(() => {
+      if (!menuRef.current?.contains(document.activeElement)) setOpen(false);
+    }, 150);
   }, []);
 
   const cancelHide = useCallback(() => {
@@ -377,12 +411,34 @@ export function ContextMenuSub({
     clearTimeout(showTimer.current);
   }, []);
 
+  useEffect(() => cancelHide, [cancelHide]);
+
+  const enterSubmenu = () => {
+    cancelHide();
+    if (open) {
+      menuRef.current
+        ?.querySelector<HTMLElement>(firstAction)
+        ?.focus({ preventScroll: true });
+    } else {
+      focusOnOpen.current = true;
+      setOpen(true);
+    }
+  };
+
   return (
     <>
-      <div
+      <button
+        type="button"
+        aria-expanded={open}
         ref={triggerRef}
-        onMouseEnter={scheduleShow}
-        onMouseLeave={scheduleHide}
+        onClick={enterSubmenu}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight") enterSubmenu();
+        }}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") scheduleShow();
+        }}
+        onPointerLeave={scheduleHide}
         className={cn(
           "group relative flex w-full cursor-default items-center gap-2.5 rounded-lg px-3 py-2 text-sm",
           "transition-all duration-150",
@@ -392,7 +448,7 @@ export function ContextMenuSub({
         )}
       >
         {/* Subtle active indicator */}
-        <div
+        <span
           className={cn(
             "absolute left-[3px] top-2 bottom-2 w-[2px] rounded-full bg-primary/70 transition-opacity duration-200",
             open ? "opacity-100" : "opacity-0",
@@ -419,12 +475,13 @@ export function ContextMenuSub({
               : "text-muted-foreground/50 group-hover:text-foreground",
           )}
         />
-      </div>
+      </button>
 
       {open &&
         createPortal(
           <div
             ref={menuRef}
+            data-context-menu={menuId}
             className={cn(
               "bubble fixed z-[9999]",
               "!backdrop-blur-2xl",
@@ -445,8 +502,20 @@ export function ContextMenuSub({
                 "0 40px 80px -20px rgba(0,0,0,0.22), " +
                 "0 0 80px -16px color-mix(in oklch, var(--primary) 22%, transparent)",
             }}
-            onMouseEnter={cancelHide}
-            onMouseLeave={scheduleHide}
+            role="group"
+            aria-label={label}
+            onPointerEnter={cancelHide}
+            onPointerLeave={scheduleHide}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget))
+                setOpen(false);
+            }}
+            onKeyDownCapture={(event) => {
+              if (event.key !== "Escape" && event.key !== "ArrowLeft") return;
+              event.preventDefault();
+              setOpen(false);
+              triggerRef.current?.focus();
+            }}
           >
             {children}
           </div>,
