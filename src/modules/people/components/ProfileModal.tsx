@@ -1,14 +1,13 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, MapPin, Briefcase, Mail, Globe, ArrowUpRight } from "lucide-react";
-import { Badge } from "@components/ui/Badge";
+import { useFocusTrap } from "@lib/useFocusTrap";
 import { Image } from "@components/ui/Image";
 import { SocialIcon } from "@components/ui/SocialIcon";
 import { cn } from "@lib/utils";
 import {
   type Person,
   type SocialLink,
-  SOCIAL_FIELDS,
   extractSocialLinks,
 } from "@modules/people/types";
 
@@ -53,6 +52,7 @@ export function ProfileModal({ person, onClose }: ProfileModalProps) {
     return () => document.removeEventListener("keydown", handleKey);
   }, [person, onClose]);
 
+  const modalRef = useFocusTrap<HTMLDivElement>(!!person);
   const socials = person ? getModalSocials(person) : [];
 
   return (
@@ -76,6 +76,10 @@ export function ProfileModal({ person, onClose }: ProfileModalProps) {
 
           {/* Modal */}
           <motion.div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={person.name}
             className={cn(
               "relative w-full rounded-2xl border border-border/60",
               "bg-background/95 dark:bg-background/90",
@@ -129,9 +133,7 @@ export function ProfileModal({ person, onClose }: ProfileModalProps) {
                   </h2>
 
                   {person.role && (
-                    <Badge variant="default" className="mb-2 text-[11px]">
-                      {person.role}
-                    </Badge>
+                    <p className="mb-2 font-medium">{person.role}</p>
                   )}
 
                   <div className="flex flex-col md:flex-row items-center justify-center md:justify-start gap-1 md:gap-4 text-sm text-muted-foreground">

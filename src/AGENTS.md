@@ -47,14 +47,27 @@ NAD), and `src/lib/` (own NAD). Also owns `astro.config.mjs`,
 - `src/layouts/BaseLayout.astro` — every page funnels through here. Owns the
   `<head>`, SEO meta, the alternate link, global chrome, and the `AuthHeader` /
   `Footer` frame. New `<link>`/`<meta>` go here, not in individual pages.
-- `src/layouts/PageLayout.astro` — prose-content wrapper over BaseLayout for
-  collection-rendered pages.
+- `src/layouts/PageLayout.astro` wraps interior pages in the responsive
+  `page-shell`. Use `src/components/ui/PageIntro.astro` for directory titles,
+  context, and an optional cross-link. Admin routes own the main heading
+  and parent link even while their protected islands load.
+- Keep interiors specific to each task. Favor real product screenshots,
+  diagrams, readable lists and direct actions. Avoid repeated decorative
+  cards, gradient titles and floating backgrounds. Use the theme-aware
+  `page-*` and `section-title` utilities in `src/styles/global.css` and
+  verify light and dark layouts down to 320px.
 - `src/components/layout/` — site frame: `Header`, `Footer`, `AuthHeader`,
   `Container`.
 - `src/components/shared/` — global UI/islands: cursor, scroll progress,
   command palette, contact modal/form, newsletter signup, theme toggle, error
   boundary, page loader, GitHub stats overlay, analytics, grain overlay, glass
   context menu.
+  - Keep the Cursor effects switch below the accent swatches on supported
+    desktops. Turning it off restores the native pointer and stops tracking.
+    Never hide the native pointer until the overlay has a mouse position.
+  - `PageLoader` reveals `[data-entrance]` figures once they enter view
+    as the loader fades. Keep the final illustration visible without motion
+    when the visitor requests reduced motion.
 - `src/components/ui/` — visual primitives: `Button`, `Card`, `Badge`,
   `Tooltip`, `Logo`, `Image`, `SearchInput`, `BrandIcon`, `Input`, `Textarea`,
   `Select`, `Label`, `Checkbox`, `RadioGroup`, `CharacterCount`.
@@ -74,7 +87,7 @@ NAD), and `src/lib/` (own NAD). Also owns `astro.config.mjs`,
 ### Adding a route
 
 1. Create `src/pages/<name>.astro`.
-2. Wrap in `BaseLayout` (directly) or `PageLayout` (for prose). Always pass
+2. Wrap in `BaseLayout` (directly) or `PageLayout` (for contained pages). Always pass
    `permalink`, `title`, `description`, optional `image`/`ogImage`.
 3. For collection-backed content (e.g. `projects`), do **not** create a
    per-entry page — use `[...slug].astro`.
@@ -93,6 +106,11 @@ When you add a new UI-chrome class, add it to `CHROME_CLASS_SUBSTRINGS` so the
 generated markdown does not leak it.
 
 ### Astro config stays minimal
+
+`astro.config.mjs` separates Vite caches by Astro command under
+`node_modules/.vite/`. Keep the lazy Three.js imports in `optimizeDeps.include`
+so the first homepage visit uses prebundled modules. After changes, check
+the live reactor with the dev server running through a build and typecheck.
 
 `astro.config.mjs` only lists integrations, the static output flag, prefetch
 strategy, image domains, and Vite plugins/aliases. Do not add adapter imports —

@@ -3,7 +3,7 @@ description: Help us prioritize what to build next for the nuclear open-source c
 slug: feature-feedback
 intro: |
   We are shaping the next phase of NukeHub and want your input.
-  This short survey takes about 2 minutes.
+estimatedMinutes: 2
 successMessage: Thank you for your feedback — it helps us build better tools for the community.
 submitLabel: Submit feedback
 questions:

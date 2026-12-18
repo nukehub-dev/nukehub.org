@@ -1,15 +1,5 @@
-"use client";
-
-import React from "react";
-import { cn } from "@lib/utils";
-import {
-  CircleDot,
-  Loader2,
-  CheckCircle2,
-  PauseCircle,
-  ExternalLink,
-} from "lucide-react";
-
+import { useState } from "react";
+import { CircleDot, Clock, CheckCircle2, PauseCircle } from "lucide-react";
 export interface RoadmapItem {
   id: string;
   title: string;
@@ -25,154 +15,88 @@ interface RoadmapBoardProps {
   items: RoadmapItem[];
 }
 
-const statusConfig = {
-  shipped: {
-    label: "Shipped",
-    icon: CheckCircle2,
-    color: "text-emerald-600 dark:text-emerald-400",
-    bg: "bg-emerald-50 dark:bg-emerald-950/40",
-    border: "border-emerald-200 dark:border-emerald-900",
-    accent: "bg-emerald-500",
-  },
-  "in-progress": {
-    label: "In Progress",
-    icon: Loader2,
-    color: "text-primary",
-    bg: "bg-primary/5 dark:bg-primary/10",
-    border: "border-primary/20 dark:border-primary/20",
-    accent: "bg-primary",
-  },
-  planned: {
-    label: "Planned",
-    icon: CircleDot,
-    color: "text-blue-600 dark:text-blue-400",
-    bg: "bg-blue-50 dark:bg-blue-950/40",
-    border: "border-blue-200 dark:border-blue-900",
-    accent: "bg-blue-500",
-  },
-  parked: {
-    label: "Parked",
-    icon: PauseCircle,
-    color: "text-muted-foreground",
-    bg: "bg-muted/40 dark:bg-muted/30",
-    border: "border-border",
-    accent: "bg-muted-foreground",
-  },
-};
-
-const statusOrder: RoadmapItem["status"][] = [
-  "shipped",
-  "in-progress",
-  "planned",
-  "parked",
-];
-
+const statuses = [
+  ["in-progress", "In progress", CircleDot],
+  ["planned", "Planned", Clock],
+  ["shipped", "Shipped", CheckCircle2],
+  ["parked", "Parked", PauseCircle],
+] as const;
 export function RoadmapBoard({ items }: RoadmapBoardProps) {
-  const byStatus = React.useMemo(() => {
-    const map: Record<RoadmapItem["status"], RoadmapItem[]> = {
-      shipped: [],
-      "in-progress": [],
-      planned: [],
-      parked: [],
-    };
-    for (const item of items) {
-      map[item.status].push(item);
-    }
-    return map;
-  }, [items]);
-
+  const [filter, setFilter] = useState<string>("all");
+  const groups = statuses
+    .map(([status, label, Icon]) => ({
+      status,
+      label,
+      Icon,
+      rows: items.filter((item) => item.status === status),
+    }))
+    .filter((group) => group.rows.length);
   return (
-    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-      {statusOrder.map((status) => {
-        const config = statusConfig[status];
-        const column = byStatus[status];
-        const Icon = config.icon;
-
-        return (
-          <section
-            key={status}
-            className={cn(
-              "flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm",
-              config.border,
-            )}
-          >
-            <div
-              className={cn(
-                "flex items-center gap-2.5 border-b px-4 py-3",
-                config.border,
-                config.bg,
-              )}
+    <>
+      <div
+        role="group"
+        aria-label="Filter by status"
+        className="flex flex-wrap gap-x-6 gap-y-2"
+      >
+        {[{ status: "all", label: "All", rows: items }, ...groups].map(
+          ({ status, label, rows }) => (
+            <button
+              className="border-b-2 border-transparent py-2 text-sm font-medium text-muted-foreground hover:text-foreground aria-pressed:border-primary aria-pressed:text-foreground"
+              key={status}
+              aria-pressed={filter === status}
+              onClick={() => setFilter(status)}
             >
-              <Icon className={cn("h-5 w-5", config.color)} />
-              <h2 className="flex-1 text-sm font-semibold uppercase tracking-wider text-card-foreground">
-                {config.label}
-              </h2>
-              <span className="rounded-full bg-background border px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
-                {column.length}
-              </span>
-            </div>
-
-            <div className="flex flex-1 flex-col gap-3 p-3">
-              {column.length === 0 && (
-                <p className="py-10 text-center text-sm text-muted-foreground">
-                  No items yet.
-                </p>
-              )}
-              {column.map((item) => (
+              {label}{" "}
+              <span className="ml-1 font-mono text-xs">{rows.length}</span>
+            </button>
+          ),
+        )}
+      </div>
+      {groups
+        .filter((group) => filter === "all" || filter === group.status)
+        .map(({ status, label, Icon, rows }) => (
+          <section
+            className="page-rule mt-8 grid items-start gap-6 pt-8 md:grid-cols-[1fr_2.7fr]"
+            key={status}
+          >
+            <h2 className="flex items-center gap-3 text-2xl font-semibold tracking-tight md:sticky md:top-24">
+              <Icon className="text-primary" size={22} />
+              {label}
+            </h2>
+            <div className="divide-y divide-foreground/10">
+              {rows.map((item) => (
                 <article
+                  className="grid gap-2 py-6 first:pt-0 sm:grid-cols-[6rem_1fr]"
                   key={item.id}
-                  className={cn(
-                    "group relative flex flex-col gap-2 rounded-xl border bg-background p-4 transition-all",
-                    "hover:shadow-md hover:-translate-y-0.5",
-                    config.border,
-                  )}
                 >
-                  <div
-                    className={cn(
-                      "absolute left-0 top-4 h-8 w-1 rounded-r-full transition-all group-hover:h-10 group-hover:top-3",
-                      config.accent,
+                  <p className="page-label mt-1.5">{item.targetQuarter}</p>
+                  <div>
+                    <h3 className="text-xl font-semibold tracking-tight">
+                      {item.title}
+                    </h3>
+                    {item.relatedProject && (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {item.relatedProject}
+                      </p>
                     )}
-                  />
-
-                  <h3 className="pl-3 font-semibold leading-tight text-card-foreground">
-                    {item.title}
-                  </h3>
-                  {item.description && (
-                    <p className="pl-3 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-3 max-w-prose leading-relaxed text-muted-foreground">
                       {item.description}
                     </p>
-                  )}
-
-                  <div className="pl-3 mt-1 flex flex-wrap items-center gap-2">
-                    {item.targetQuarter && (
-                      <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        {item.targetQuarter}
-                      </span>
-                    )}
-                    {item.relatedProject && (
-                      <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
-                        {item.relatedProject}
-                      </span>
+                    {item.ghIssueUrl && (
+                      <a
+                        className="mt-4 inline-flex text-sm font-medium hover:underline"
+                        href={item.ghIssueUrl}
+                      >
+                        GitHub issue ↗
+                      </a>
                     )}
                   </div>
-
-                  {item.ghIssueUrl && (
-                    <a
-                      href={item.ghIssueUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="pl-3 mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                    >
-                      GitHub issue
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
                 </article>
               ))}
             </div>
           </section>
-        );
-      })}
-    </div>
+        ))}
+      {!items.length && <p>No roadmap items yet.</p>}
+    </>
   );
 }

@@ -60,7 +60,9 @@ Fusion`.
 - `testimonials` (yaml) — quotes for the home testimonials carousel.
 - `incidents` (yaml) — reserved for status-page style records.
 - `surveys` (yaml) — survey definitions. Each file describes a survey page at
-  `/surveys/<slug>` with a dynamic form. Question types: `text`, `textarea`,
+  `/surveys/<slug>` with a dynamic form. An optional positive integer
+  `estimatedMinutes` overrides the duration calculated from the question count.
+  Question types include `text`, `textarea`,
   `email`, `number`, `url`, `select`, `radio`, `checkbox`, `rating`. See
   `src/modules/survey/AGENTS.md` for rendering and submission details.
 

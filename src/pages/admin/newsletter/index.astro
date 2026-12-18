@@ -1,31 +1,26 @@
 ---
-import BaseLayout from "@layouts/BaseLayout.astro";
+import PageLayout from "@layouts/PageLayout.astro";
 import { NewsletterAdminPage } from "@modules/newsletter/admin/components/NewsletterAdminPage";
 
-const title = "Newsletter subscribers";
-const description = "View, export, and remove newsletter subscribers.";
+const title = "Newsletter";
+const description = "Manage subscribers, campaigns, and delivery statistics.";
 const permalink = "/admin/newsletter";
 ---
 
-<BaseLayout title={title} description={description} permalink={permalink}>
-  <section class="relative min-h-[calc(100vh-4rem)] px-4 py-16">
-    <div class="relative z-10 mx-auto max-w-6xl">
-      <div class="mb-8">
-        <h1
-          class="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
-        >
-          Newsletter subscribers
-        </h1>
-        <p class="mt-2 text-muted-foreground">
-          View, export, and remove newsletter subscribers.
-        </p>
-      </div>
-      <NewsletterAdminPage
-        url={import.meta.env.PUBLIC_AUTH_URL}
-        realm={import.meta.env.PUBLIC_AUTH_REALM}
-        clientId={import.meta.env.PUBLIC_AUTH_CLIENT_ID}
-        client:only="react"
-      />
-    </div>
-  </section>
-</BaseLayout>
+<PageLayout title={title} description={description} permalink={permalink}>
+  <header class="mb-8 border-b border-foreground/15 pb-7">
+    <a
+      href="/admin"
+      class="text-sm font-medium text-muted-foreground hover:underline"
+      >← Administration</a
+    >
+    <h1 class="section-title mt-4">{title}</h1>
+    <p class="mt-3 text-muted-foreground">{description}</p>
+  </header>
+  <NewsletterAdminPage
+    url={import.meta.env.PUBLIC_AUTH_URL}
+    realm={import.meta.env.PUBLIC_AUTH_REALM}
+    clientId={import.meta.env.PUBLIC_AUTH_CLIENT_ID}
+    client:only="react"
+  />
+</PageLayout>

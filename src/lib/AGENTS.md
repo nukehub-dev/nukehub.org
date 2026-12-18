@@ -40,6 +40,9 @@ All files under `src/lib/**`.
 - `useCommandPalette.ts` — command palette state/hook.
 - `useBlogPosts.ts` — hook wrapping `fetchLatestBlogPosts` with
   `{ posts, loading }` state for the home BlogSection island.
+- `useCustomCursor.ts` shares the `custom-cursor` preference across islands
+  and tabs. Default to enabled on wide screens with a fine hover pointer.
+  Return `null` on unsupported devices or when reduced motion is enabled.
 - `useCountUp.ts` — animated number counting hook.
 - `usePrefersReducedMotion.ts` — `prefers-reduced-motion` reader; all motion
   islands must respect it.

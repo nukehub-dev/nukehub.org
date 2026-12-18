@@ -23,11 +23,11 @@ export function Header({ projectEntries }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 max-[360px]:px-2 sm:px-6 lg:px-8">
         {/* Logo */}
         <a
           href="/"
-          className="flex items-center gap-2 text-lg font-semibold text-foreground hover:opacity-80 transition-opacity"
+          className="flex items-center gap-2 text-lg max-[360px]:gap-1 max-[360px]:text-base font-semibold text-foreground hover:opacity-80 transition-opacity"
         >
           <Logo size={24} className="text-primary" />
           <span>NukeHub</span>
@@ -110,7 +110,7 @@ export function Header({ projectEntries }: HeaderProps) {
         </nav>
 
         {/* Right side controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 max-[360px]:gap-0 sm:gap-2">
           {/* Command palette trigger */}
           <button
             onClick={() =>

@@ -1,5 +1,5 @@
 ---
-import BaseLayout from "@layouts/BaseLayout.astro";
+import PageLayout from "@layouts/PageLayout.astro";
 import { SurveyAdminPage } from "@modules/survey/admin/components/SurveyAdminPage";
 
 const title = "Survey responses";
@@ -8,25 +8,20 @@ const description =
 const permalink = "/admin/surveys";
 ---
 
-<BaseLayout title={title} description={description} permalink={permalink}>
-  <section class="relative min-h-[calc(100vh-4rem)] px-4 py-16">
-    <div class="relative z-10 mx-auto max-w-6xl">
-      <div class="mb-8">
-        <h1
-          class="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
-        >
-          Survey responses
-        </h1>
-        <p class="mt-2 text-muted-foreground">
-          Browse submissions, view statistics, and export data for each survey.
-        </p>
-      </div>
-      <SurveyAdminPage
-        url={import.meta.env.PUBLIC_AUTH_URL}
-        realm={import.meta.env.PUBLIC_AUTH_REALM}
-        clientId={import.meta.env.PUBLIC_AUTH_CLIENT_ID}
-        client:only="react"
-      />
-    </div>
-  </section>
-</BaseLayout>
+<PageLayout title={title} description={description} permalink={permalink}>
+  <header class="mb-8 border-b border-foreground/15 pb-7">
+    <a
+      href="/admin"
+      class="text-sm font-medium text-muted-foreground hover:underline"
+      >← Administration</a
+    >
+    <h1 class="section-title mt-4">{title}</h1>
+    <p class="mt-3 text-muted-foreground">{description}</p>
+  </header>
+  <SurveyAdminPage
+    url={import.meta.env.PUBLIC_AUTH_URL}
+    realm={import.meta.env.PUBLIC_AUTH_REALM}
+    clientId={import.meta.env.PUBLIC_AUTH_CLIENT_ID}
+    client:only="react"
+  />
+</PageLayout>

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowLeft, BarChart3, Download, List, Trash2 } from "lucide-react";
+import { BarChart3, Download, List, Trash2 } from "lucide-react";
 import { useMaybeAuth } from "@lib/auth/NukeAuthProvider";
 import { Button } from "@components/ui/Button";
 import { Card } from "@components/ui/Card";
@@ -58,7 +58,7 @@ export function SurveyDetailDashboard({
 
   if (!auth.isAuthenticated) {
     return (
-      <Card variant="bubble" className="p-8 text-center">
+      <Card variant="outlined" className="p-8 text-center">
         <h2 className="text-xl font-semibold text-foreground">
           Admin sign-in required
         </h2>
@@ -74,7 +74,7 @@ export function SurveyDetailDashboard({
 
   if (!canAccess) {
     return (
-      <Card variant="bubble" className="p-8 text-center">
+      <Card variant="outlined" className="p-8 text-center">
         <h2 className="text-xl font-semibold text-foreground">Access denied</h2>
         <p className="mt-2 text-muted-foreground">
           Your account does not have the survey admin or viewer role.
@@ -86,7 +86,7 @@ export function SurveyDetailDashboard({
   const error = submissionsError || statsError;
   if (error) {
     return (
-      <Card variant="bubble" className="p-8 text-center text-destructive">
+      <Card variant="outlined" className="p-8 text-center text-destructive">
         <p>{error}</p>
       </Card>
     );
@@ -114,17 +114,10 @@ export function SurveyDetailDashboard({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <a
-            href="/admin/surveys"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"
-          >
-            <ArrowLeft size={16} />
-            Back to surveys
-          </a>
-          <h1 className="mt-2 text-2xl font-semibold text-foreground">
-            {title}
-          </h1>
-          <p className="text-sm text-muted-foreground">Slug: {slug}</p>
+          <h2 className="text-xl font-semibold">Responses</h2>
+          <p className="text-sm text-muted-foreground">
+            {title} · {slug}
+          </p>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-wrap items-center gap-2">
@@ -241,8 +234,8 @@ function DetailSkeleton() {
   return (
     <div className="space-y-6">
       <div className="h-8 w-1/3 rounded bg-muted" />
-      <Card variant="bubble" className="h-32 animate-pulse" />
-      <Card variant="bubble" className="h-64 animate-pulse" />
+      <Card variant="outlined" className="h-32 animate-pulse" />
+      <Card variant="outlined" className="h-64 animate-pulse" />
     </div>
   );
 }
@@ -250,8 +243,8 @@ function DetailSkeleton() {
 function StatsSkeleton() {
   return (
     <div className="space-y-4">
-      <Card variant="bubble" className="h-32 animate-pulse" />
-      <Card variant="bubble" className="h-64 animate-pulse" />
+      <Card variant="outlined" className="h-32 animate-pulse" />
+      <Card variant="outlined" className="h-64 animate-pulse" />
     </div>
   );
 }

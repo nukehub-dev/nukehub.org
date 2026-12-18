@@ -1,0 +1,175 @@
+---
+// Orthographic projection of a schematic rod bundle. Paint the back rows first.
+const rods = Array.from({ length: 81 }, (_, i) => {
+  const column = i % 9,
+    row = Math.floor(i / 9);
+  const highlight = column % 4 === 2 && (row % 4 === 2 || row === 8);
+  return { x: (column - row) * 19, y: (column + row) * 9.5 - 76, highlight };
+});
+---
+
+<figure
+  data-entrance="assembly"
+  class="relative mx-auto w-full max-w-xl text-foreground"
+>
+  <svg
+    viewBox="0 0 540 534"
+    class="w-full"
+    role="img"
+    aria-label="Exploded schematic of a fuel assembly with its upper and lower support plates"
+  >
+    <defs>
+      <pattern
+        id="assembly-grid"
+        width="26"
+        height="26"
+        patternUnits="userSpaceOnUse"
+        ><path
+          d="M0 26V0H26"
+          fill="none"
+          stroke="currentColor"
+          stroke-opacity=".14"></path></pattern
+      >
+      <radialGradient id="assembly-mask"
+        ><stop offset=".5" stop-color="white"></stop><stop
+          offset="1"
+          stop-color="black"></stop></radialGradient
+      >
+      <mask id="assembly-fade"
+        ><rect width="540" height="534" fill="url(#assembly-mask)"></rect></mask
+      >
+      <linearGradient id="assembly-steel">
+        <stop stop-color="#303b49"></stop><stop
+          offset=".19"
+          stop-color="#8997a6"></stop><stop offset=".35" stop-color="#eef3f6"
+        ></stop><stop offset=".58" stop-color="#a4b1c1"></stop><stop
+          offset=".9"
+          stop-color="#374455"></stop><stop offset="1" stop-color="#627182"
+        ></stop>
+      </linearGradient>
+      <linearGradient id="assembly-tint">
+        <stop stop-color="var(--primary)"></stop><stop
+          offset=".34"
+          stop-color="color-mix(in oklch,var(--primary),white 62%)"></stop><stop
+          offset=".78"
+          stop-color="var(--primary)"></stop><stop
+          offset="1"
+          stop-color="color-mix(in oklch,var(--primary),black 45%)"></stop>
+      </linearGradient>
+      <g id="assembly-plate" stroke="#293745" stroke-width="1.1">
+        <path d="M-180 0v12l180 90 180-90V0" fill="url(#assembly-steel)"></path>
+        <path d="M0 -90 180 0 0 90 -180 0Z" fill="#bbc7d2"></path>
+        {
+          rods.map(({ x, y, highlight }) => (
+            <ellipse
+              cx={x}
+              cy={y}
+              rx="9"
+              ry="4.5"
+              fill={highlight ? "var(--primary)" : "#455462"}
+              stroke="#f2f6f9"
+              stroke-width=".75"
+            />
+          ))
+        }
+      </g>
+      <g id="assembly-rod">
+        <path
+          d="M-10 0v158a10 5 0 0 0 20 0V0Z"
+          stroke="#202a36"
+          stroke-width=".7"></path>
+        <ellipse rx="10" ry="5" stroke="#334155" stroke-width=".8"></ellipse>
+        <ellipse rx="6" ry="3" fill="#162534" opacity=".65" stroke="#fefefe"
+        ></ellipse>
+        <path
+          d="M-10 12a10 5 0 0 0 20 0M-10 147a10 5 0 0 0 20 0"
+          fill="none"
+          stroke="#334155"
+          stroke-width="2"></path>
+      </g>
+    </defs>
+    <rect
+      width="540"
+      height="534"
+      fill="url(#assembly-grid)"
+      mask="url(#assembly-fade)"></rect>
+    <g transform="translate(270 260)">
+      <g class="assembly-lens">
+        <g stroke="currentColor" stroke-opacity=".28" stroke-dasharray="4 5"
+          ><path d="M0 -258V258 M-180 -159V176 M180 -159V176"></path></g
+        >
+        <use class="assembly-base" href="#assembly-plate" y="166"></use>
+        <g>
+          {
+            rods.map(({ x, y, highlight }) => (
+              <use
+                href="#assembly-rod"
+                x={x}
+                y={y - 69}
+                fill={
+                  highlight ? "url(#assembly-tint)" : "url(#assembly-steel)"
+                }
+              />
+            ))
+          }
+          {
+            [0, 89].map((y) => (
+              <g transform={`translate(0 ${y - 39})`}>
+                <>
+                  <path
+                    d="M-171 0 0 85.5 171 0v21L0 106.5 -171 21Z"
+                    fill="url(#assembly-steel)"
+                    stroke="#374151"
+                  />
+                  <path
+                    d="M-171 10 0 95.5 171 10"
+                    stroke="var(--primary)"
+                    stroke-width="4"
+                    fill="none"
+                  />
+                </>
+              </g>
+            ))
+          }
+        </g>
+        <use class="assembly-top" href="#assembly-plate" y="-162"></use>
+        <g
+          class="assembly-leaders"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1"
+          opacity=".55"
+          ><path
+            pathLength="1"
+            d="M111 -149l57 -63h83M-84 1l-56 -31h-107M142 181l45 26h61"
+          ></path></g
+        >
+        <g class="assembly-labels">
+          {
+            [
+              [111, -149],
+              [-84, 1],
+              [142, 181],
+            ].map(([x, y]) => (
+              <circle
+                cx={x}
+                cy={y}
+                r="4"
+                fill="var(--primary)"
+                stroke="white"
+              />
+            ))
+          }
+          <g font-size="13" class="font-mono" fill="currentColor"
+            ><text x="171" y="-220">Top plate</text><text x="-247" y="-39"
+              >Rod bundle</text
+            ><text x="155" y="224">Base plate</text></g
+          >
+        </g>
+      </g></g
+    >
+  </svg>
+  <figcaption class="text-center font-mono text-xs text-muted-foreground">
+    Fuel assembly · Schematic view
+  </figcaption>
+</figure>

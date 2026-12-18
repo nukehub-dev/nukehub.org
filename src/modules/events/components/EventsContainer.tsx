@@ -21,8 +21,8 @@ export function EventsContainer({ events }: EventsContainerProps) {
       {/* Next Up — top 3 upcoming events */}
       <UpcomingHighlight events={events} onEventClick={setSelectedEvent} />
 
-      {/* Calendar — wrapped in bubble glassmorphism card */}
-      <div className="bubble rounded-xl border border-border/40 overflow-hidden shadow-sm">
+      {/* Calendar */}
+      <div className="rounded-lg border border-foreground/15 overflow-hidden">
         <EventCalendar events={events} onEventClick={setSelectedEvent} />
       </div>
 

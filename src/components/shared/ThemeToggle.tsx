@@ -13,7 +13,8 @@ import {
   type ResolvedTheme,
   type AccentColor,
 } from "@lib/theme";
-import { Sun, Moon, Monitor, Check, Palette } from "lucide-react";
+import { Sun, Moon, Monitor, Check, MousePointer2 } from "lucide-react";
+import { setCustomCursor, useCustomCursor } from "@lib/useCustomCursor";
 import { Tooltip } from "@components/ui/Tooltip";
 
 /* Same-tab change notifications; `storage` events only fire across tabs */
@@ -90,6 +91,9 @@ export function ThemeToggle({
     () => "orange",
   );
   const [open, setOpen] = React.useState(false);
+  const customCursor = useCustomCursor();
+  const openedByHover = React.useRef(false);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const hoverTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -107,13 +111,26 @@ export function ThemeToggle({
   // Close dropdown when clicking outside
   React.useEffect(() => {
     if (!open) return;
-    const handler = (e: MouseEvent) => {
+    const handler = (e: MouseEvent | FocusEvent) => {
       if (!containerRef.current?.contains(e.target as Node)) {
         setOpen(false);
       }
     };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("focusin", handler);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("focusin", handler);
+      document.removeEventListener("keydown", escape);
+      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    };
   }, [open]);
 
   const apply = (pref: ThemePreference) => {
@@ -168,6 +185,7 @@ export function ThemeToggle({
       clearTimeout(hoverTimeoutRef.current);
       hoverTimeoutRef.current = null;
     }
+    if (!open) openedByHover.current = true;
     setOpen(true);
   };
 
@@ -181,11 +199,20 @@ export function ThemeToggle({
     <div
       ref={containerRef}
       className={cn("relative inline-block", className)}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") handleMouseEnter();
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") handleMouseLeave();
+      }}
     >
       <button
-        onClick={() => setOpen(!open)}
+        ref={triggerRef}
+        type="button"
+        onClick={() => {
+          setOpen(!open || openedByHover.current);
+          openedByHover.current = false;
+        }}
         className={cn(
           "inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground",
           "hover:bg-accent hover:text-accent-foreground transition-colors",
@@ -193,7 +220,6 @@ export function ThemeToggle({
         )}
         aria-label={`Current theme: ${resolvedLabel}. Open theme menu.`}
         aria-expanded={open}
-        aria-haspopup="menu"
       >
         {icon}
       </button>
@@ -201,9 +227,8 @@ export function ThemeToggle({
       {open && (
         <div
           className="absolute right-0 top-full mt-1.5 w-52 rounded-lg border border-border bg-popover p-2 shadow-lg z-50"
-          role="menu"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
+          role="group"
+          aria-label="Appearance"
         >
           <div className="px-1 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Theme
@@ -214,7 +239,7 @@ export function ThemeToggle({
             return (
               <button
                 key={opt.value}
-                role="menuitem"
+                aria-pressed={active}
                 onClick={() => apply(opt.value)}
                 className={cn(
                   "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-sm transition-colors",
@@ -264,6 +289,35 @@ export function ThemeToggle({
               );
             })}
           </div>
+          {customCursor !== null && (
+            <>
+              <div className="mt-2 mb-1.5 h-px bg-border" />
+              <button
+                type="button"
+                role="switch"
+                aria-checked={customCursor}
+                onClick={() => setCustomCursor(!customCursor)}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <MousePointer2 className="size-4" aria-hidden="true" />
+                Cursor effects
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "ml-auto flex h-5 w-9 items-center rounded-full p-0.5 transition-colors",
+                    customCursor ? "bg-primary" : "bg-foreground/35",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "size-4 rounded-full bg-white shadow-sm motion-safe:transition-transform",
+                      customCursor && "translate-x-4",
+                    )}
+                  />
+                </span>
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

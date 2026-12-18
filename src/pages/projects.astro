@@ -1,8 +1,9 @@
 ---
+import PageIntro from "@components/ui/PageIntro.astro";
 import PageLayout from "@layouts/PageLayout.astro";
-import { ProjectsHero } from "@modules/projects/components/ProjectsHero";
 import { ProjectsFilterGrid } from "@modules/projects/components/ProjectsFilterGrid";
 import { IntegrationsFilter } from "@modules/projects/components/IntegrationsFilter";
+import { resolveProjectUrl } from "@lib/projects";
 import { getCollection } from "astro:content";
 
 // Load projects from content collection and sort by order
@@ -20,10 +21,7 @@ const projects = sortedEntries.map((entry) => ({
   image: entry.data.image,
   imageDark: entry.data.imageDark,
   tags: entry.data.tags,
-  slug:
-    (entry.data.customPage && !entry.data.permalink && entry.data.url) ||
-    entry.data.permalink ||
-    `/${entry.id}`,
+  slug: resolveProjectUrl(entry),
 }));
 
 // Load integrations from content collection
@@ -44,15 +42,13 @@ const permalink = "/projects";
   keywords={keywords}
   permalink={permalink}
 >
-  <ProjectsHero
-    client:load
-    projectCount={projects.length}
-    integrationCount={integrations.length}
-  />
-
+  <PageIntro label="Open source" title={title} description={description}>
+    <a
+      href="#integrations"
+      class="mt-4 inline-flex text-sm font-semibold hover:underline"
+      >Browse {integrations.length} integrations ↓</a
+    >
+  </PageIntro>
   <ProjectsFilterGrid client:load projects={projects} />
-
-  <div class="border-t border-border/50"></div>
-
   <IntegrationsFilter client:load integrations={integrations} />
 </PageLayout>

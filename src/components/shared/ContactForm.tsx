@@ -2,7 +2,7 @@ import * as React from "react";
 import { Send, AlertCircle, CheckCircle2, RotateCcw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Turnstile } from "@marsidev/react-turnstile";
-import { cn } from "@lib/utils";
+
 import { Input } from "@components/ui/Input";
 import { Textarea } from "@components/ui/Textarea";
 import { Select } from "@components/ui/Select";
@@ -549,14 +549,8 @@ export function ContactForm({
         )}
       </AnimatePresence>
 
-      <div
-        className={cn(
-          "rounded-2xl border p-5 transition-all duration-300",
-          "bg-muted/30 dark:bg-gradient-to-b dark:from-white/[0.04] dark:to-transparent",
-          "border-transparent hover:border-border/40 dark:hover:border-white/5",
-        )}
-      >
-        <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div className="mb-3 flex items-center justify-between gap-3">
           <Label htmlFor="contact-message" required>
             Message
           </Label>
@@ -579,15 +573,10 @@ export function ContactForm({
           }
         />
 
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-primary/10 bg-primary/5 px-3.5 py-2.5">
-          <span className="mt-0.5 text-xs font-semibold text-primary uppercase tracking-wide">
-            Pro tip
-          </span>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {inquiryHelpers[formData.inquiryType]?.proTip ??
-              inquiryHelpers.General.proTip}
-          </p>
-        </div>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          {inquiryHelpers[formData.inquiryType]?.proTip ??
+            inquiryHelpers.General.proTip}
+        </p>
 
         {errors.message && (
           <p className="mt-2 text-xs text-destructive">{errors.message}</p>
@@ -641,7 +630,7 @@ export function ContactForm({
       <Button
         type="submit"
         loading={status === "submitting"}
-        className="h-auto w-full rounded-xl px-6 py-4 text-base shadow-xl shadow-primary/20 hover:shadow-primary/30"
+        className="h-auto w-full rounded-lg px-6 py-3 text-base shadow-none"
       >
         <Send size={18} />
         Send Message

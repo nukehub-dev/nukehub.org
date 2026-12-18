@@ -720,6 +720,16 @@ input[type="number"] {
   gap: 0.5rem;
 }
 
+@media (max-width: 44rem) {
+  .fc .fc-toolbar.fc-header-toolbar {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .fc .fc-toolbar-chunk:nth-child(2) {
+    order: -1;
+  }
+}
+
 /* Toolbar title */
 .fc .fc-toolbar-title {
   font-size: 1rem;
@@ -1050,40 +1060,141 @@ html.homepage {
   animation: reactor-entrance 0.7s cubic-bezier(0.215, 0.61, 0.355, 1) both;
 }
 
-/* Staggered text reveal for 404 message lines */
-@keyframes text-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-text-reveal {
-  animation: text-reveal 0.55s cubic-bezier(0.215, 0.61, 0.355, 1) both;
-}
-
-.animate-text-reveal-1 {
-  animation-delay: 0.15s;
-}
-
-.animate-text-reveal-2 {
-  animation-delay: 0.28s;
-}
-
-.animate-text-reveal-3 {
-  animation-delay: 0.4s;
-}
-
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  .animate-reactor-entrance,
-  .animate-text-reveal {
+  .animate-reactor-entrance {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Interior pages share the homepage's type scale, margins and fine rules. */
+@utility page-shell {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+}
+@utility page-label {
+  @apply font-mono text-xs font-medium tracking-widest uppercase;
+  color: color-mix(in oklab, var(--primary), var(--foreground) 32%);
+}
+@utility page-title {
+  @apply font-semibold leading-[1.03] tracking-[-0.055em] text-balance;
+  font-size: clamp(2.65rem, 5.6vw, 5.25rem);
+  overflow-wrap: anywhere;
+}
+@utility section-title {
+  @apply text-3xl font-semibold tracking-tighter text-balance sm:text-4xl lg:text-5xl;
+}
+@utility page-lead {
+  @apply max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg;
+}
+@utility page-action {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-foreground/20 px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-accent;
+}
+@utility page-primary {
+  @apply page-action border-transparent bg-primary text-primary-foreground hover:bg-primary/90;
+}
+@utility page-rule {
+  @apply border-t border-foreground/15;
+}
+@utility page-section {
+  @apply page-rule scroll-mt-16 py-12 sm:py-16 lg:py-20;
+}
+
+/* One-shot technical illustrations. PageLoader starts them as they enter view. */
+.product-scan {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .assembly-lens {
+    animation: assembly-focus 1.8s cubic-bezier(0.2, 0.7, 0.24, 1) both;
+  }
+  .assembly-top,
+  .assembly-base {
+    animation: separate-plate 1.15s cubic-bezier(0.55, 0, 0.14, 1) 0.25s both;
+  }
+  .assembly-top {
+    --plate-offset: 80px;
+  }
+  .assembly-base {
+    --plate-offset: -76px;
+  }
+  .assembly-leaders path {
+    stroke-dasharray: 1;
+    animation: trace-leaders 0.65s ease-out 1.2s both;
+  }
+  .assembly-labels {
+    animation: reveal-labels 0.5s ease-out 1.55s both;
+  }
+  .product-screen {
+    animation: product-reveal 1.35s cubic-bezier(0.22, 0.68, 0.22, 1) 0.12s both;
+  }
+  .product-scan {
+    display: block;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      transparent 86%,
+      color-mix(in oklab, var(--primary) 20%, transparent)
+    );
+    animation: product-scan 1.35s cubic-bezier(0.22, 0.68, 0.22, 1) 0.12s both;
+  }
+  [data-entrance]:not([data-revealed]) * {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes assembly-focus {
+  from {
+    transform: translateY(12px) scale(1.16);
+  }
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes separate-plate {
+  from {
+    transform: translateY(var(--plate-offset));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes trace-leaders {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes reveal-labels {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes product-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes product-scan {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  12%,
+  75% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 0;
   }
 }

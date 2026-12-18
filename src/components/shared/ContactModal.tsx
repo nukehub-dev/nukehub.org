@@ -70,6 +70,9 @@ export function ContactModal({
           {/* Modal */}
           <motion.div
             ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Get in touch"
             className={cn(
               "relative w-full overflow-hidden rounded-2xl border shadow-2xl",
               "bg-background/95 backdrop-blur-2xl border-border/60",
@@ -82,9 +85,6 @@ export function ContactModal({
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Top glow */}
-            <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-3/4 -translate-x-1/2 rounded-full bg-primary/20 blur-[80px] opacity-60" />
-
             {/* Header */}
             <div className="relative flex items-start justify-between border-b border-border/60 dark:border-white/5 px-6 pt-7 pb-5 sm:px-10">
               <div>

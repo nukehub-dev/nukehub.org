@@ -36,6 +36,7 @@ export interface Survey {
   title: string;
   description?: string;
   slug?: string;
+  estimatedMinutes?: number;
   intro?: string;
   outro?: string;
   successMessage?: string;

@@ -40,6 +40,26 @@ export function PageLoader() {
     };
   }, [readyImmediately]);
 
+  // Start each illustration once, when it is visible and the loader is fading.
+  useEffect(() => {
+    if (!isFading) return;
+    const figures = document.querySelectorAll("[data-entrance]");
+    if (!figures.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.intersectionRatio < 0.2) continue;
+          entry.target.setAttribute("data-revealed", "");
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.2 },
+    );
+    figures.forEach((figure) => observer.observe(figure));
+    return () => observer.disconnect();
+  }, [isFading]);
+
   if (!isLoading) return null;
 
   return (

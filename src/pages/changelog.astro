@@ -1,8 +1,14 @@
 ---
+import PageIntro from "@components/ui/PageIntro.astro";
 import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import { ChangelogList } from "@modules/changelog/components/ChangelogList";
 
+const projects = await getCollection("projects");
+const projectNames = new Map(
+  projects.map((project) => [project.id, project.data.title]),
+);
+projectNames.set("nukehub.org", "NukeHub");
 const entries = await getCollection("changelog");
 const sortedEntries = entries.sort(
   (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
@@ -15,7 +21,7 @@ const items = sortedEntries.map((entry) => ({
   summary: entry.data.summary,
   highlights: entry.data.highlights,
   breaking: entry.data.breaking,
-  project: entry.data.project,
+  project: projectNames.get(entry.data.project ?? "") ?? entry.data.project,
   githubReleaseUrl: entry.data.githubReleaseUrl,
 }));
 
@@ -33,18 +39,11 @@ const permalink = "/changelog";
   keywords={keywords}
   permalink={permalink}
 >
-  <div class="mb-10 text-center">
-    <h1 class="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-      Release <span
-        class="bg-gradient-to-r from-primary to-[color-mix(in_oklch,var(--primary)_60%,var(--foreground))] bg-clip-text text-transparent inline-block"
-        >Changelog</span
-      >
-    </h1>
-    <p class="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-      A chronological record of what has shipped across NukeHub and its
-      projects.
-    </p>
-  </div>
-
-  <ChangelogList client:load entries={items} />
+  <PageIntro label="Development" title={title} description={description}>
+    <a
+      class="mt-4 inline-flex text-sm font-semibold hover:underline"
+      href="/roadmap">View roadmap →</a
+    >
+  </PageIntro>
+  <ChangelogList entries={items} />
 </PageLayout>

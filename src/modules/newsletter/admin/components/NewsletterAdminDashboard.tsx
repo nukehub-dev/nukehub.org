@@ -171,7 +171,7 @@ export function NewsletterAdminDashboard() {
 
   if (!auth.isAuthenticated) {
     return (
-      <Card variant="bubble" className="p-8 text-center">
+      <Card variant="outlined" className="p-8 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
           <Mail className="h-7 w-7 text-primary" />
         </div>
@@ -190,7 +190,7 @@ export function NewsletterAdminDashboard() {
 
   if (!canAccess) {
     return (
-      <Card variant="bubble" className="p-8 text-center">
+      <Card variant="outlined" className="p-8 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10">
           <Mail className="h-7 w-7 text-destructive" />
         </div>
@@ -259,7 +259,7 @@ export function NewsletterAdminDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-foreground">Newsletter</h1>
+        <h2 className="text-xl font-semibold">Overview</h2>
         <div className="flex items-center gap-3">
           {isStaff && !isAdmin && (
             <Badge variant="outline" className="gap-1">
@@ -309,12 +309,12 @@ export function NewsletterAdminDashboard() {
       ) : (
         <>
           {exportError && (
-            <Card variant="bubble" className="p-4 text-sm text-destructive">
+            <Card variant="outlined" className="p-4 text-sm text-destructive">
               {exportError}
             </Card>
           )}
           {deleteError && (
-            <Card variant="bubble" className="p-4 text-sm text-destructive">
+            <Card variant="outlined" className="p-4 text-sm text-destructive">
               {deleteError}
             </Card>
           )}
@@ -391,7 +391,7 @@ export function NewsletterAdminDashboard() {
 
           {selected.size > 0 && (
             <Card
-              variant="bubble"
+              variant="outlined"
               className="flex flex-wrap items-center gap-3 p-3"
             >
               <span className="pl-2 text-sm font-medium text-foreground">
@@ -416,17 +416,20 @@ export function NewsletterAdminDashboard() {
           )}
 
           {isLoading && !data ? (
-            <Card variant="bubble" className="h-72 animate-pulse p-5">
+            <Card variant="outlined" className="h-72 animate-pulse p-5">
               <div className="h-4 w-full rounded bg-muted" />
               <div className="mt-4 h-4 w-full rounded bg-muted" />
               <div className="mt-4 h-4 w-2/3 rounded bg-muted" />
             </Card>
           ) : error ? (
-            <Card variant="bubble" className="p-8 text-center text-destructive">
+            <Card
+              variant="outlined"
+              className="p-8 text-center text-destructive"
+            >
               <p>{error}</p>
             </Card>
           ) : subscribers.length === 0 ? (
-            <Card variant="bubble" className="p-10 text-center">
+            <Card variant="outlined" className="p-10 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
                 {filtersActive ? (
                   <SearchX className="h-7 w-7 text-primary" />
@@ -455,7 +458,7 @@ export function NewsletterAdminDashboard() {
           ) : (
             <>
               {viewMode === "table" ? (
-                <Card variant="bubble" className="overflow-hidden">
+                <Card variant="outlined" className="overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
@@ -551,7 +554,7 @@ export function NewsletterAdminDashboard() {
                     return (
                       <Card
                         key={subscriber.id}
-                        variant="bubble"
+                        variant="outlined"
                         onClick={
                           canManage
                             ? () => toggleSelect(subscriber.id)
@@ -649,7 +652,7 @@ function StatisticsTab({ token }: { token: string | null }) {
   }
   if (error) {
     return (
-      <Card variant="bubble" className="p-8 text-center text-destructive">
+      <Card variant="outlined" className="p-8 text-center text-destructive">
         <p>{error}</p>
       </Card>
     );
@@ -849,7 +852,7 @@ function SummaryCard({
   subvalue?: string;
 }) {
   return (
-    <Card variant="bubble" className="flex items-center gap-4 p-4">
+    <Card variant="outlined" className="flex items-center gap-4 p-4">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
         {icon}
       </div>
@@ -871,13 +874,13 @@ function DashboardSkeleton() {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Card key={i} variant="bubble" className="h-20 animate-pulse p-4">
+          <Card key={i} variant="outlined" className="h-20 animate-pulse p-4">
             <div className="h-4 w-1/3 rounded bg-muted" />
             <div className="mt-3 h-5 w-1/4 rounded bg-muted" />
           </Card>
         ))}
       </div>
-      <Card variant="bubble" className="h-72 animate-pulse p-5">
+      <Card variant="outlined" className="h-72 animate-pulse p-5">
         <div className="h-4 w-full rounded bg-muted" />
         <div className="mt-4 h-4 w-full rounded bg-muted" />
         <div className="mt-4 h-4 w-2/3 rounded bg-muted" />

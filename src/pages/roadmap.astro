@@ -1,8 +1,14 @@
 ---
+import PageIntro from "@components/ui/PageIntro.astro";
 import { getCollection } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import { RoadmapBoard } from "@modules/roadmap/components/RoadmapBoard";
 
+const projects = await getCollection("projects");
+const projectNames = new Map(
+  projects.map((project) => [project.id, project.data.title]),
+);
+projectNames.set("nukehub.org", "NukeHub");
 const entries = await getCollection("roadmap");
 const sortedEntries = entries.sort(
   (a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity),
@@ -14,7 +20,9 @@ const items = sortedEntries.map((entry) => ({
   description: entry.data.description,
   status: entry.data.status,
   targetQuarter: entry.data.targetQuarter,
-  relatedProject: entry.data.relatedProject,
+  relatedProject:
+    projectNames.get(entry.data.relatedProject ?? "") ??
+    entry.data.relatedProject,
   ghIssueUrl: entry.data.ghIssueUrl,
 }));
 
@@ -32,18 +40,11 @@ const permalink = "/roadmap";
   keywords={keywords}
   permalink={permalink}
 >
-  <div class="mb-10 text-center">
-    <h1 class="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-      Public <span
-        class="bg-gradient-to-r from-primary to-[color-mix(in_oklch,var(--primary)_60%,var(--foreground))] bg-clip-text text-transparent inline-block"
-        >Roadmap</span
-      >
-    </h1>
-    <p class="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-      A transparent view of upcoming work, active development, shipped features,
-      and ideas parked for later review.
-    </p>
-  </div>
-
+  <PageIntro label="Development" title={title} description={description}>
+    <a
+      class="mt-4 inline-flex text-sm font-semibold hover:underline"
+      href="/changelog">View changelog →</a
+    >
+  </PageIntro>
   <RoadmapBoard client:load items={items} />
 </PageLayout>

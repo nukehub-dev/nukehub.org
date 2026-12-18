@@ -44,7 +44,7 @@ function AdminLanding() {
     return (
       <div className="grid gap-4 sm:grid-cols-2">
         {[0, 1].map((i) => (
-          <Card key={i} variant="bubble" className="h-28 animate-pulse p-5">
+          <Card key={i} variant="outlined" className="h-28 animate-pulse p-5">
             <div className="h-4 w-1/2 rounded bg-muted" />
             <div className="mt-3 h-3 w-3/4 rounded bg-muted" />
           </Card>
@@ -55,7 +55,7 @@ function AdminLanding() {
 
   if (!isAuthenticated) {
     return (
-      <Card variant="bubble" className="p-10 text-center">
+      <Card variant="outlined" className="p-10 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
           <Lock className="h-7 w-7 text-primary" />
         </div>
@@ -77,7 +77,7 @@ function AdminLanding() {
 
   if (!canSurveys && !canNewsletter) {
     return (
-      <Card variant="bubble" className="p-10 text-center">
+      <Card variant="outlined" className="p-10 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10">
           <ShieldAlert className="h-7 w-7 text-destructive" />
         </div>
@@ -137,7 +137,7 @@ function AdminCard({
   return (
     <a href={href} className="group block">
       <Card
-        variant="bubble"
+        variant="outlined"
         className="flex h-full items-start gap-4 p-5 transition-colors group-hover:border-primary/40"
       >
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">

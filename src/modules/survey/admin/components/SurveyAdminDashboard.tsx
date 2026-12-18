@@ -49,7 +49,7 @@ export function SurveyAdminDashboard() {
 
   if (!auth.isAuthenticated) {
     return (
-      <Card variant="bubble" className="p-8 text-center">
+      <Card variant="outlined" className="p-8 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
           <ClipboardList className="h-7 w-7 text-primary" />
         </div>
@@ -68,7 +68,7 @@ export function SurveyAdminDashboard() {
 
   if (!canAccess) {
     return (
-      <Card variant="bubble" className="p-8 text-center">
+      <Card variant="outlined" className="p-8 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10">
           <ClipboardList className="h-7 w-7 text-destructive" />
         </div>
@@ -88,7 +88,7 @@ export function SurveyAdminDashboard() {
 
   if (error) {
     return (
-      <Card variant="bubble" className="p-8 text-center text-destructive">
+      <Card variant="outlined" className="p-8 text-center text-destructive">
         <p>{error}</p>
       </Card>
     );
@@ -96,7 +96,7 @@ export function SurveyAdminDashboard() {
 
   if (!surveys || surveys.length === 0) {
     return (
-      <Card variant="bubble" className="p-10 text-center">
+      <Card variant="outlined" className="p-10 text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
           <Inbox className="h-7 w-7 text-primary" />
         </div>
@@ -113,7 +113,7 @@ export function SurveyAdminDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-foreground">Surveys</h1>
+        <h2 className="text-xl font-semibold">Overview</h2>
         {isViewer && !isAdmin && (
           <Badge variant="outline" className="gap-1">
             <Eye size={14} />
@@ -151,7 +151,7 @@ export function SurveyAdminDashboard() {
         {surveys.map((survey) => (
           <Card
             key={survey.slug}
-            variant="bubble"
+            variant="outlined"
             className="flex flex-col p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10"
           >
             <div className="flex items-start justify-between gap-4">
@@ -208,7 +208,7 @@ function SummaryCard({
   subvalue?: string;
 }) {
   return (
-    <Card variant="bubble" className="flex items-center gap-4 p-4">
+    <Card variant="outlined" className="flex items-center gap-4 p-4">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
         {icon}
       </div>
@@ -245,7 +245,7 @@ function DashboardSkeleton() {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Card key={i} variant="bubble" className="h-20 animate-pulse p-4">
+          <Card key={i} variant="outlined" className="h-20 animate-pulse p-4">
             <div className="h-4 w-1/3 rounded bg-muted" />
             <div className="mt-3 h-5 w-1/4 rounded bg-muted" />
           </Card>
@@ -253,7 +253,7 @@ function DashboardSkeleton() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Card key={i} variant="bubble" className="h-48 animate-pulse p-5">
+          <Card key={i} variant="outlined" className="h-48 animate-pulse p-5">
             <div className="h-10 w-10 rounded-xl bg-muted" />
             <div className="mt-4 h-4 w-3/4 rounded bg-muted" />
             <div className="mt-3 h-8 w-1/3 rounded bg-muted" />

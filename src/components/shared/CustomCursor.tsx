@@ -1,120 +1,104 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { useCustomCursor } from "@lib/useCustomCursor";
 
 const R = 0.5;
 
-function getCursorSupportSnapshot() {
-  return (
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+export function CustomCursor() {
+  const enabled = useCustomCursor();
+  return enabled ? <CursorOverlay /> : null;
 }
 
-export function CustomCursor() {
-  const visible = useSyncExternalStore(
-    () => () => {},
-    getCursorSupportSnapshot,
-    () => false,
-  );
+function CursorOverlay() {
   const [hovering, setHovering] = useState(false);
   const [clicking, setClicking] = useState(false);
-  const [inViewport, setInViewport] = useState(true);
+  const [inViewport, setInViewport] = useState(false);
 
   const cursorRef = useRef<HTMLDivElement>(null);
   const trailRef = useRef<HTMLDivElement>(null);
 
-  // positions stored in refs to avoid re-renders on every mousemove
-  const cursorPos = useRef({ x: -100, y: -100 });
-  const trailPos = useRef({ x: -100, y: -100 });
-  const targetPos = useRef({ x: -100, y: -100 });
-  const rafRef = useRef(0);
-
   useEffect(() => {
-    if (!visible) return;
-
-    document.body.classList.add("custom-cursor-active");
-
-    let active = true;
-
-    const moveCursor = (e: MouseEvent) => {
-      targetPos.current = { x: e.clientX, y: e.clientY };
-    };
-
-    const handleOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        target.closest(
-          'a, button, [role="button"], input, textarea, select, [data-cursor-hover], .cursor-pointer',
-        )
-      ) {
-        setHovering(true);
-      }
-    };
-
-    const handleOut = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        target.closest(
-          'a, button, [role="button"], input, textarea, select, [data-cursor-hover], .cursor-pointer',
-        )
-      ) {
-        setHovering(false);
-      }
-    };
+    const controller = new AbortController();
+    const { signal } = controller;
+    let frame = 0;
+    let tracking = false;
+    let x = 0,
+      y = 0,
+      trailX = 0,
+      trailY = 0,
+      targetX = 0,
+      targetY = 0;
 
     const step = () => {
-      if (!active) return;
+      x += (targetX - x) * 0.35;
+      y += (targetY - y) * 0.35;
+      trailX += (x - trailX) * 0.08;
+      trailY += (y - trailY) * 0.08;
 
-      const kCursor = 0.35;
-      const kTrail = 0.08;
-
-      cursorPos.current.x +=
-        (targetPos.current.x - cursorPos.current.x) * kCursor;
-      cursorPos.current.y +=
-        (targetPos.current.y - cursorPos.current.y) * kCursor;
-      trailPos.current.x += (cursorPos.current.x - trailPos.current.x) * kTrail;
-      trailPos.current.y += (cursorPos.current.y - trailPos.current.y) * kTrail;
-
-      if (cursorRef.current) {
-        cursorRef.current.style.transform = `translate3d(${cursorPos.current.x}px, ${cursorPos.current.y}px, 0) translate(-50%, -50%)`;
+      const moving =
+        Math.abs(targetX - x) +
+          Math.abs(targetY - y) +
+          Math.abs(targetX - trailX) +
+          Math.abs(targetY - trailY) >
+        0.1;
+      if (!moving) {
+        x = trailX = targetX;
+        y = trailY = targetY;
       }
-      if (trailRef.current) {
-        trailRef.current.style.transform = `translate3d(${trailPos.current.x}px, ${trailPos.current.y}px, 0) translate(-50%, -50%)`;
-      }
-
-      rafRef.current = requestAnimationFrame(step);
+      if (cursorRef.current)
+        cursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      if (trailRef.current)
+        trailRef.current.style.transform = `translate3d(${trailX}px, ${trailY}px, 0) translate(-50%, -50%)`;
+      frame = moving ? requestAnimationFrame(step) : 0;
     };
 
-    window.addEventListener("mousemove", moveCursor);
-    document.addEventListener("mouseover", handleOver);
-    document.addEventListener("mouseout", handleOut);
-    window.addEventListener("mousedown", () => setClicking(true));
-    window.addEventListener("mouseup", () => setClicking(false));
-    document.body.addEventListener("mouseleave", () => setInViewport(false));
-    document.body.addEventListener("mouseenter", () => setInViewport(true));
+    const moveCursor = (event: MouseEvent) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!tracking) {
+        tracking = true;
+        x = trailX = targetX;
+        y = trailY = targetY;
+        setInViewport(true);
+        document.body.classList.add("custom-cursor-active");
+      }
+      if (!frame) step();
+    };
 
-    rafRef.current = requestAnimationFrame(step);
-
-    return () => {
-      active = false;
-      cancelAnimationFrame(rafRef.current);
-      window.removeEventListener("mousemove", moveCursor);
-      document.removeEventListener("mouseover", handleOver);
-      document.removeEventListener("mouseout", handleOut);
-      window.removeEventListener("mousedown", () => setClicking(true));
-      window.removeEventListener("mouseup", () => setClicking(false));
-      document.body.removeEventListener("mouseleave", () =>
-        setInViewport(false),
-      );
-      document.body.removeEventListener("mouseenter", () =>
-        setInViewport(true),
-      );
+    const leave = () => {
+      tracking = false;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      setInViewport(false);
+      setClicking(false);
       document.body.classList.remove("custom-cursor-active");
     };
-  }, [visible]);
 
-  if (!visible) return null;
+    window.addEventListener("mousemove", moveCursor, { signal });
+    document.addEventListener(
+      "mouseover",
+      (event) => {
+        setHovering(
+          event.target instanceof Element &&
+            !!event.target.closest(
+              'a, button, [role="button"], input, textarea, select, [data-cursor-hover], .cursor-pointer',
+            ),
+        );
+      },
+      { signal },
+    );
+    window.addEventListener("mousedown", () => setClicking(true), { signal });
+    window.addEventListener("mouseup", () => setClicking(false), { signal });
+    document.documentElement.addEventListener("mouseleave", leave, { signal });
+    window.addEventListener("blur", leave, { signal });
+    return () => {
+      controller.abort();
+      cancelAnimationFrame(frame);
+      document.body.classList.remove("custom-cursor-active");
+    };
+  }, []);
 
   const ringSize = hovering ? 144 : 104;
   const ringOpacity = !inViewport ? 0 : clicking ? 0.06 : 0.12;
@@ -130,7 +114,8 @@ export function CustomCursor() {
     <>
       <div
         ref={trailRef}
-        className="fixed top-0 left-0 pointer-events-none z-[9999] hidden md:block"
+        aria-hidden="true"
+        className="fixed top-0 left-0 pointer-events-none z-[9999]"
         style={{
           translate: "0 0",
           mixBlendMode: "difference",
@@ -154,7 +139,8 @@ export function CustomCursor() {
 
       <div
         ref={cursorRef}
-        className="fixed top-0 left-0 pointer-events-none z-[10000] hidden md:block"
+        aria-hidden="true"
+        className="fixed top-0 left-0 pointer-events-none z-[10000]"
         style={{
           translate: "0 0",
           mixBlendMode: "difference",

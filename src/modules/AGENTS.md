@@ -56,21 +56,31 @@ their own islands.
   - `nuke-ide/components/NukeidePage.tsx`
   - `nuke-analytics/components/NukeAnalyticsPage.tsx`
   - `nrms/components/NrmsPage.tsx`
+  - Reveal the product screenshot once with a theme-accent sweep.
   - `components/` holds shared project UI (`ProjectsFilterGrid`,
-    `IntegrationsFilter`, `ProjectsHero`, etc.).
-    Stat counters hydrate from placeholders; do not SSR them.
-- `about/` — about page (story, mission, values, SDGs).
-- `roadmap/` — roadmap entries listing with status badges.
-- `changelog/` — changelog timeline.
-- `people/` — people grid grouped by category.
+    `IntegrationsFilter`, and the `shared/` product introductions, feature
+    lists and stats). Counters start at zero and respect reduced motion
+    after hydration. Keep project and integration searches independent.
+- `about/` provides the YAML and SVG assembly schematic. The plates separate
+  before the part labels appear. The Astro page
+  adds the latest changelog entry to the story.
+- `roadmap/` groups entries by status and filters without changing their order.
+- `changelog/` shows dated releases with visible breaking changes.
+- `people/` lists searchable profiles by category and opens the full profile
+  in a modal. Hide groups that have no matching members.
 - `events/` — calendar view via FullCalendar; `lib/` and `hooks/` hold the
   recurrence expansion logic.
-- `support/` — sponsorship tiers + donation cards.
+- `support/` compares annual tiers and offers one-time donation choices.
+  Style the custom amount like the presets, with a full-width label and
+  a visible focus ring. Keep native radio keyboard navigation.
+  Link directly to `#sponsorship-tiers`. Prefill the contact modal with
+  the selected amount or tier and make clear that no payment is collected.
 - `contact/` — contact form + modal. Uses Cloudflare Turnstile and submits to
   `{PUBLIC_API_URL}/contact`.
 - `sponsors/` — sponsor row rendering.
 - `acknowledgment/` — acknowledgment list.
-- `manual/` — manual/legal pages emitted from the `manual` collection.
+- `manual/` renders policy content and a single heading index that collapses
+  on small screens and tracks the current section.
 - `survey/` — YAML-driven survey forms. See
   `src/modules/survey/AGENTS.md`.
 - `newsletter/` — newsletter subscriber admin dashboard. See

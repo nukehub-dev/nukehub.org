@@ -1,8 +1,4 @@
 import * as React from "react";
-import { motion } from "framer-motion";
-import { MapPin, ArrowRight, Calendar } from "lucide-react";
-import { Card } from "@components/ui/Card";
-import { Badge } from "@components/ui/Badge";
 import {
   formatEventDate,
   formatEventTime,
@@ -33,82 +29,30 @@ export function UpcomingHighlight({
   if (upcoming.length === 0) return null;
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Calendar size={18} className="text-primary" />
-        <h2 className="text-lg font-semibold tracking-tight">Next Up</h2>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {upcoming.map((event, i) => {
-          const accentColor = event.backgroundColor || "var(--primary)";
-
-          return (
-            <motion.div
-              key={event.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.35,
-                delay: i * 0.08,
-                ease: [0.4, 0, 0.2, 1],
-              }}
-            >
-              <Card
-                variant="bubble"
-                interactive
-                className="group cursor-pointer h-full overflow-hidden"
-                onClick={() => onEventClick(event)}
-              >
-                {/* Top accent bar */}
-                <div
-                  className="h-1 w-full"
-                  style={{ backgroundColor: accentColor }}
-                />
-
-                <div className="p-4 sm:p-5 flex flex-col h-full">
-                  {/* Date badge */}
-                  <Badge
-                    variant="default"
-                    className="w-fit text-[11px] mb-2.5"
-                    style={
-                      event.backgroundColor
-                        ? {
-                            backgroundColor: `${event.backgroundColor}18`,
-                            color: event.backgroundColor,
-                            borderColor: `${event.backgroundColor}35`,
-                          }
-                        : undefined
-                    }
-                  >
-                    {formatEventDate(event.start)} ·{" "}
-                    {formatEventTime(event.start)}
-                  </Badge>
-
-                  {/* Title */}
-                  <h3 className="font-semibold text-sm sm:text-base leading-tight mb-1.5 line-clamp-2">
-                    {event.title}
-                  </h3>
-
-                  {/* Venue */}
-                  {event.venue && (
-                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin size={11} />
-                      <span className="truncate">{event.venue}</span>
-                    </p>
-                  )}
-
-                  {/* CTA — appears on hover */}
-                  <div className="mt-auto pt-3 flex items-center gap-1 text-xs font-medium text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                    View details
-                    <ArrowRight size={12} />
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-          );
-        })}
-      </div>
-    </div>
+    <section>
+      <h2 className="mb-4 text-2xl font-semibold tracking-tight">Next up</h2>
+      {upcoming.map((event) => (
+        <button
+          key={event.id}
+          onClick={() => onEventClick(event)}
+          className="page-rule group grid w-full items-center gap-3 py-5 text-left md:grid-cols-[.8fr_2fr_auto]"
+        >
+          <time className="page-label leading-relaxed" dateTime={event.start}>
+            {formatEventDate(event.start)} · {formatEventTime(event.start)}
+          </time>
+          <span>
+            <span className="block text-xl font-medium">{event.title}</span>
+            {event.venue && (
+              <span className="mt-1 block text-sm text-muted-foreground">
+                {event.venue}
+              </span>
+            )}
+          </span>
+          <span className="text-sm font-medium group-hover:underline">
+            View details →
+          </span>
+        </button>
+      ))}
+    </section>
   );
 }

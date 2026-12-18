@@ -17,6 +17,16 @@ export default defineConfig({
     domains: ["github.com", "avatars.githubusercontent.com"],
   },
   integrations: [
+    {
+      name: "isolate-vite-cache",
+      hooks: {
+        "astro:config:setup"({ command, updateConfig }) {
+          // A concurrent check or build must not replace lazy dependencies
+          // already referenced by a running dev server.
+          updateConfig({ vite: { cacheDir: `node_modules/.vite/${command}` } });
+        },
+      },
+    },
     react(),
     mdx(),
     sitemap({
@@ -32,6 +42,11 @@ export default defineConfig({
     },
     optimizeDeps: {
       include: [
+        "three",
+        "three/addons/loaders/GLTFLoader.js",
+        "@react-three/fiber",
+        "@react-three/drei",
+        "@react-three/postprocessing",
         "@fullcalendar/react",
         "@fullcalendar/daygrid",
         "@fullcalendar/timegrid",

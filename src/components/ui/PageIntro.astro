@@ -1,0 +1,21 @@
+---
+interface Props {
+  label: string;
+  title: string;
+  description?: string;
+}
+const { label, title, description } = Astro.props;
+---
+
+<header
+  class="mb-9 grid items-end gap-5 border-b border-foreground/15 pb-8 md:mb-12 md:grid-cols-[1.1fr_1fr] md:gap-12 md:pb-12"
+>
+  <div>
+    <p class="page-label mb-4">{label}</p>
+    <h1 class="page-title">{title}</h1>
+  </div>
+  <div>
+    {description && <p class="page-lead">{description}</p>}
+    <slot />
+  </div>
+</header>

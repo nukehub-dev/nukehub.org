@@ -271,6 +271,7 @@ const surveys = defineCollection({
       title: z.string(),
       description: z.string().optional(),
       slug: z.string().optional(),
+      estimatedMinutes: z.number().int().positive().optional(),
       intro: z.string().optional(),
       outro: z.string().optional(),
       successMessage: z.string().optional(),

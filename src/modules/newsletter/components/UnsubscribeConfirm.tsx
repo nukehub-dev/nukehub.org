@@ -1,5 +1,4 @@
 import * as React from "react";
-import { MailCheck, MailX, Unlink } from "lucide-react";
 
 import { Button } from "@components/ui/Button";
 
@@ -16,42 +15,6 @@ function decodeEmailFromToken(token: string): string | null {
   }
 }
 
-function StateBadge({
-  icon: Icon,
-  label,
-  destructive = false,
-}: {
-  icon: React.ComponentType<{ size?: number }>;
-  label: string;
-  destructive?: boolean;
-}) {
-  return (
-    <div className="mb-6 animate-text-reveal animate-text-reveal-1">
-      <span
-        className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium ${
-          destructive
-            ? "border-destructive/20 bg-destructive/5 text-destructive"
-            : "border-primary/20 bg-primary/5 text-primary"
-        }`}
-      >
-        <Icon size={16} />
-        {label}
-      </span>
-    </div>
-  );
-}
-
-function HomeCta({ label }: { label: string }) {
-  return (
-    <a
-      href="/"
-      className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-    >
-      {label}
-    </a>
-  );
-}
-
 function readTokenFromUrl(): string | null {
   return new URLSearchParams(window.location.search).get("token");
 }
@@ -63,25 +26,19 @@ export function UnsubscribeConfirm() {
   const [status, setStatus] = React.useState<Status>("confirm");
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
-  if (token === null) {
+  if (token === null)
     return (
-      <div className="flex flex-col items-center text-center">
-        <StateBadge icon={Unlink} label="Invalid link" destructive />
-        <h1 className="max-w-lg text-3xl font-semibold tracking-tight text-foreground animate-text-reveal animate-text-reveal-2 sm:text-5xl">
-          This link has decayed
-        </h1>
-        <p className="mt-3 max-w-md text-base text-muted-foreground animate-text-reveal animate-text-reveal-3 sm:text-lg">
-          It is missing its token — unsubscribe links have a short half-life
-          around here. Grab the link from a recent email, or unsubscribe from
-          the footer of any page.
+      <>
+        <h1 className="section-title">Incomplete link</h1>
+        <p className="page-lead mt-5">
+          Open the unsubscribe link in a recent NukeHub email, or use the
+          unsubscribe option in the website footer.
         </p>
-        <div className="mt-10 animate-text-reveal animate-text-reveal-3">
-          <HomeCta label="Return to safe orbit" />
-        </div>
-      </div>
+        <a className="page-action mt-8" href="/">
+          Return home
+        </a>
+      </>
     );
-  }
-
   const email = decodeEmailFromToken(token);
 
   const handleConfirm = async () => {
@@ -112,82 +69,46 @@ export function UnsubscribeConfirm() {
     }
   };
 
-  if (status === "done") {
+  if (status === "done")
     return (
-      <div className="flex flex-col items-center text-center">
-        <StateBadge icon={MailCheck} label="Unsubscribed" />
-        <h1 className="max-w-lg text-3xl font-semibold tracking-tight text-foreground animate-text-reveal animate-text-reveal-2 sm:text-5xl">
-          Transmission ended
-        </h1>
-        <p className="mt-3 max-w-md text-base text-muted-foreground animate-text-reveal animate-text-reveal-3 sm:text-lg">
-          {email ? `${email} has left the mailing loop. ` : ""}
-          No hard feelings — you can still catch every post on the blog, just
-          without the inbox noise.
+      <div role="status">
+        <h1 className="section-title">You’re unsubscribed</h1>
+        <p className="page-lead mt-5">
+          {email
+            ? `We’ve removed ${email} from the newsletter list.`
+            : "You’ll no longer receive the NukeHub newsletter."}
         </p>
-        <div className="mt-6 animate-text-reveal animate-text-reveal-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse"
-              aria-hidden="true"
-            ></span>
-            The airlock is always open if you want back in
-          </span>
-        </div>
-        <div className="mt-10 flex flex-col items-center gap-3 animate-text-reveal animate-text-reveal-3 sm:flex-row">
-          <HomeCta label="Return to safe orbit" />
-          <a
-            href="https://blog.nukehub.org"
-            className="inline-flex items-center justify-center rounded-lg border border-border bg-card px-6 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-          >
-            Visit the blog
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a className="page-primary" href="/">
+            Return home
+          </a>
+          <a href="https://blog.nukehub.org" className="page-action">
+            Visit the blog ↗
           </a>
         </div>
       </div>
     );
-  }
-
   return (
-    <div className="flex flex-col items-center text-center">
-      <StateBadge icon={MailX} label="Unsubscribe" />
-      <h1 className="max-w-lg text-3xl font-semibold tracking-tight text-foreground animate-text-reveal animate-text-reveal-2 sm:text-5xl">
-        Cutting the signal?
-      </h1>
-      <p className="mt-3 max-w-md text-base text-muted-foreground animate-text-reveal animate-text-reveal-3 sm:text-lg">
+    <>
+      <h1 className="section-title">Unsubscribe from the newsletter?</h1>
+      <p className="page-lead mt-5">
         {email
-          ? `We'll stop transmitting newsletter emails to ${email}. `
-          : "We'll stop transmitting newsletter emails. "}
-        The reactor will run a little quieter without you.
+          ? `We’ll stop sending newsletter emails to ${email}.`
+          : "We’ll stop sending you newsletter emails."}
       </p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-muted-foreground animate-text-reveal animate-text-reveal-3">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1">
-          <span
-            className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse"
-            aria-hidden="true"
-          ></span>
-          No captcha, no questions
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1">
-          <span
-            className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse"
-            aria-hidden="true"
-          ></span>
-          Instant effect
-        </span>
-      </div>
       {status === "error" && errorMessage && (
-        <p className="mt-4 text-sm text-destructive">{errorMessage}</p>
+        <p role="alert" className="mt-4 text-destructive">
+          {errorMessage}
+        </p>
       )}
-      <div className="mt-10 flex flex-col items-center gap-3 animate-text-reveal animate-text-reveal-3 sm:flex-row">
+      <div className="mt-8 flex flex-wrap items-center gap-3">
         <Button onClick={handleConfirm} loading={status === "working"}>
           Confirm unsubscribe
         </Button>
-        <a
-          href="/"
-          className="inline-flex items-center justify-center rounded-lg border border-border bg-card px-6 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-        >
-          Changed my mind
+        <a className="page-action" href="/">
+          Keep my subscription
         </a>
       </div>
-    </div>
+    </>
   );
 }

@@ -24,12 +24,14 @@ All files under `src/modules/survey/**` and the routes
 - Surveys support paging via a `pages` array. Each page has its own `title`,
   optional `description`, optional `image`, and `questions`. Single-page surveys
   can still use a flat `questions` list for backward compatibility.
-- `src/pages/surveys/index.astro` lists every survey as a card grid.
+- The directory and detail routes use `overview.ts` for question and page
+  counts and duration. Set `estimatedMinutes` in YAML for an explicit estimate
+  and keep timing out of the introductory copy.
 - `src/modules/survey/admin/` holds the admin dashboard islands and API client
   used by `src/pages/admin/surveys/`. Admin pages require authentication via
-  `NukeAuthProvider` and are authorized server-side by email allow-list.
-- `SurveyFloatingDots` provides the animated background decoration shared by the
-  list and detail pages.
+  `NukeAuthProvider`. The API enforces the survey roles described below.
+- The public form follows the overview on mobile and sits alongside it
+  on desktop. Admin routes supply the heading and link back to the parent.
 
 ## Work Guidance
 
@@ -59,9 +61,7 @@ All files under `src/modules/survey/**` and the routes
 - Define `pages` as a list of page objects. The form renders one page at a time
   with Previous/Next navigation, a progress bar, page step dots, and per-page
   validation. Questions are numbered sequentially across pages.
-- `intro` displays before the first page; `outro` displays after the last page
-  before submission. The detail page also shows a meta card with question count,
-  page count, and estimated completion time.
+- `intro` appears above the form and `outro` below it.
 
 ### Submission flow
 

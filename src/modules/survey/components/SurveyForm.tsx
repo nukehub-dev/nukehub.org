@@ -362,7 +362,7 @@ export function SurveyForm({ survey }: SurveyFormProps) {
         animate={{ opacity: 1, y: 0 }}
       >
         <Card
-          variant="bubble"
+          variant="outlined"
           className="flex flex-col items-center justify-center px-6 py-12 text-center"
         >
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
@@ -508,9 +508,9 @@ export function SurveyForm({ survey }: SurveyFormProps) {
                 transition={{ delay: index * 0.05 }}
               >
                 <Card
-                  variant="bubble"
+                  variant="outlined"
                   className={cn(
-                    "relative z-10 p-5 transition-colors focus-within:ring-2 focus-within:ring-primary/20",
+                    "relative z-10 rounded-none border-x-0 border-b-0 px-1 py-6 transition-colors focus-within:border-primary",
                     errors[question.id] && "ring-2 ring-destructive/30",
                   )}
                 >
