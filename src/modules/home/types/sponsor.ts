@@ -1,9 +1,3 @@
-import * as React from "react";
+import type { CollectionEntry } from "astro:content";
 
-export interface Sponsor {
-  name: string;
-  image: string;
-  url: string;
-  acknowledgment: string;
-  tier: "platinum" | "gold" | "silver" | "bronze";
-}
+export type Sponsor = CollectionEntry<"sponsors">["data"];

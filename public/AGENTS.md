@@ -63,6 +63,11 @@ they are byte-for-byte copied into `dist/`.
 - `assets/` — site images under `assets/images/...`. Most project assets live
   under `assets/images/projects/<name>/hero-{lite,dark}.png` so project pages
   can swap on dark mode.
+- `assets/models/` — homepage illustrations. Each of `tokamak`, `w7x` and
+  `pwr` pairs a self-contained, Y-up GLB using `EXT_mesh_gpu_instancing`
+  with a transparent 7:6 WebP still from `ReactorScene`. Keep the cutaways
+  facing +Z. The W7-X coils use NukeIDE's ten sampled coil paths repeated
+  across five modules. Preserve `w7x-license.txt` with the model.
 - `sw.js.tpl` / generated `sw.js` — service-worker template and generated
   service worker. `sw.js` is produced by `scripts/inject-sw-cache.js` and is
   gitignored.

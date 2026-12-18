@@ -3,10 +3,8 @@ import { DebugCanvasShell } from "../DebugCanvasShell";
 import { useDebugTheme } from "../../hooks/useDebugTheme";
 import { useEventProbe } from "../../hooks/useEventProbe";
 
-const TokamakScene = lazy(() =>
-  import("@modules/home/components/three/TokamakScene").then((mod) => ({
-    default: mod.TokamakScene,
-  })),
+const ReactorScene = lazy(
+  () => import("@modules/home/components/three/ReactorScene"),
 );
 
 export function TokamakDebug() {
@@ -45,7 +43,7 @@ export function TokamakDebug() {
 
       <DebugCanvasShell hud={hud}>
         <div ref={wrapperRef} className="h-full w-full">
-          <TokamakScene isVisible={true} orbitControls={true} />
+          <ReactorScene model="tokamak" orbitControls />
         </div>
       </DebugCanvasShell>
     </div>

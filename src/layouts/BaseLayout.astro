@@ -348,7 +348,7 @@ const commandPalettePages: CommandPalettePage[] = [
       Skip to content
     </a>
 
-    <PageLoader client:load />
+    {htmlClass !== "homepage" && <PageLoader client:load />}
 
     <ScrollProgress client:idle />
     <CustomCursor client:idle />

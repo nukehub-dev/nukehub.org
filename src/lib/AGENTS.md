@@ -44,7 +44,8 @@ All files under `src/lib/**`.
 - `usePrefersReducedMotion.ts` — `prefers-reduced-motion` reader; all motion
   islands must respect it.
 - `useFocusTrap.ts` — focus trap for modals/menus.
-- `useWebGL.ts` — WebGL/Three.js lifecycle helper used by home hero.
+- `useWebGL.ts` — cached WebGL 2 capability check for home canvases.
+  Returns false during prerender and releases the temporary probe context.
 - `auth/NukeAuthProvider.tsx` — the single auth provider. Exposes the Keycloak
   access token via `useAuth().token` and a `hasRole(role)` helper.
 - `auth/roles.ts` — NukeAuth client role names for the admin areas

@@ -6,9 +6,10 @@ function detectWebGL(): boolean {
   if (cached !== null) return cached;
   try {
     const canvas = document.createElement("canvas");
-    const gl =
-      canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-    cached = !!gl && gl instanceof WebGLRenderingContext;
+    // Current Three.js renderers require WebGL 2.
+    const gl = canvas.getContext("webgl2");
+    cached = !!gl;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
     cached = false;
   }

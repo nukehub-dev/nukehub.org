@@ -150,6 +150,13 @@ const sponsors = defineCollection({
     image: z.string(),
     url: z.string().url(),
     acknowledgment: z.string(),
+    connection: z
+      .object({
+        label: z.string(),
+        project: z.string(),
+        description: z.string(),
+      })
+      .optional(),
     tier: z.enum(["platinum", "gold", "silver", "bronze"]).default("bronze"),
   }),
 });

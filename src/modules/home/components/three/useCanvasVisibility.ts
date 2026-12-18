@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type RefObject } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface VisibilityState {
   inViewport: boolean;
@@ -16,12 +16,10 @@ export function useCanvasVisibility(
   anchorId: string,
   options?: { rootMargin?: string; threshold?: number },
 ): boolean {
-  const [state, setState] = useState<VisibilityState>(() => ({
-    // No anchor in the DOM (e.g. reduced-motion fallback): treat as visible.
-    inViewport:
-      typeof document !== "undefined" && !document.getElementById(anchorId),
+  const [state, setState] = useState<VisibilityState>({
+    inViewport: false,
     tabActive: true,
-  }));
+  });
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
@@ -30,7 +28,11 @@ export function useCanvasVisibility(
 
     observerRef.current = new IntersectionObserver(
       ([entry]) => {
-        setState((s) => ({ ...s, inViewport: entry.isIntersecting }));
+        setState((s) => ({
+          ...s,
+          inViewport: entry.isIntersecting,
+          tabActive: !document.hidden,
+        }));
       },
       {
         rootMargin: options?.rootMargin ?? "-20%",

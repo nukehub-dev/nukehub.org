@@ -1,180 +1,78 @@
-import { Suspense, lazy, useEffect, useState } from "react";
-import { HeroStatCard } from "./HeroStatCard";
+import { ArrowDown } from "lucide-react";
 import { getIcon } from "@lib/icons";
 import type { HeroData } from "@modules/home/types";
+import { HeroStatCard } from "./HeroStatCard";
+import { ReactorCanvas } from "./three/ReactorCanvas";
 
-const HeroCanvas = lazy(() =>
-  import("@modules/home/components/three/HeroCanvas").then((mod) => ({
-    default: mod.HeroCanvas,
-  })),
-);
-
-interface HeroSectionProps {
-  data: HeroData;
-}
-
-function useDeferHeroCanvas() {
-  const [show, setShow] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const useIdleCallback = typeof window.requestIdleCallback === "function";
-    const handle = useIdleCallback
-      ? window.requestIdleCallback(() => setShow(true), { timeout: 500 })
-      : window.setTimeout(() => setShow(true), 200);
-
-    return () => {
-      if (useIdleCallback) {
-        window.cancelIdleCallback(handle);
-      } else {
-        window.clearTimeout(handle);
-      }
-    };
-  }, []);
-
-  return show;
-}
-
-export function HeroSection({ data }: HeroSectionProps) {
+export function HeroSection({ data }: { data: HeroData }) {
   const { badge, headline, subtitle, ctas, stats } = data;
-  const showCanvas = useDeferHeroCanvas();
-
   return (
-    <section className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden px-4 snap-section">
-      {/* 3D Canvas Background */}
-      <div className="absolute inset-0 -z-20 opacity-[0.28] dark:opacity-100 transition-opacity duration-700">
-        {showCanvas && (
-          <Suspense fallback={null}>
-            <HeroCanvas />
-          </Suspense>
-        )}
-      </div>
-
-      {/* Top fade */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background/70 via-transparent to-transparent" />
-
-      {/* Bottom fade for text readability */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/90 to-transparent" />
-
-      {/* Main Content */}
-      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-4 pt-24 pb-8 sm:pt-28 sm:pb-12 lg:pt-32">
-        <div className="flex w-full flex-col items-center text-center">
-          {/* Badge */}
-          <span
-            className="animate-fade-in-up mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 px-4 py-1.5 text-sm font-medium text-primary backdrop-blur-md sm:mb-8"
-            style={{ animationDelay: "0.1s" }}
-          >
-            {badge.showLiveDot && (
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-              </span>
-            )}
-            {badge.text}
-          </span>
-
-          {/* Headline */}
-          <h1 className="perspective-text max-w-5xl text-5xl font-extrabold tracking-tighter text-foreground sm:text-6xl md:text-6xl lg:text-7xl xl:text-8xl">
-            <span className="block">
-              <span className="inline-block">{headline.line1.prefix}</span>{" "}
-              <span className="bg-gradient-to-r from-primary to-[color-mix(in_oklch,var(--primary)_60%,var(--foreground))] bg-clip-text text-transparent inline-block">
+    <section className="relative isolate flex min-h-[calc(100svh-3.5625rem)] flex-col overflow-clip">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-40 [background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(ellipse_at_75%_45%,black,transparent_72%)]"
+      />
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 pt-10 pb-6 sm:px-6 lg:px-8 lg:pt-4">
+        <div className="grid flex-1 items-center gap-y-6 lg:grid-cols-2 lg:grid-rows-2 lg:min-h-[min(72svh,44rem)] lg:gap-y-0">
+          <div className="relative z-10 text-center lg:row-start-1 lg:row-end-2 lg:self-end lg:text-left">
+            <div className="animate-fade-in-up mb-5 flex items-center justify-center gap-3 font-mono text-xs font-medium tracking-widest text-primary uppercase lg:justify-start">
+              {badge.showLiveDot && (
+                <span className="size-2 rounded-full bg-primary ring-4 ring-primary/15" />
+              )}
+              {badge.text}
+            </div>
+            <h1 className="animate-fade-in-up text-[clamp(2.35rem,8vw,4.5rem)] leading-[1.01] font-semibold tracking-tighter text-balance [animation-delay:120ms] lg:text-[clamp(3.4rem,5.3vw,4.6rem)]">
+              <span className="block">{headline.line1.prefix}</span>{" "}
+              <span className="text-primary dark:text-[color-mix(in_oklch,var(--primary),white_24%)]">
                 {headline.line1.highlight}
-              </span>
-            </span>
-            <span className="block mt-1 sm:mt-2">{headline.line2}</span>
-          </h1>
-
-          {/* Subtitle */}
-          <p
-            className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:mt-8 sm:text-xl animate-fade-in-up"
-            style={{ animationDelay: "0.5s" }}
-          >
-            {subtitle}
-          </p>
-
-          {/* CTAs */}
-          <div
-            className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:mt-10 animate-fade-in-up"
-            style={{ animationDelay: "0.65s" }}
-          >
-            {ctas.map((cta, i) => {
-              const CtaIcon = cta.icon ? getIcon(cta.icon) : null;
-              const isPrimary = cta.variant === "primary";
-              return (
-                <a
-                  key={i}
-                  href={cta.href}
-                  className={`group inline-flex h-12 items-center justify-center gap-2 rounded-xl px-8 text-sm font-semibold transition-all duration-300 active:scale-[0.98] ${
-                    isPrimary
-                      ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5"
-                      : "border border-input bg-background/60 text-foreground backdrop-blur-md hover:bg-accent hover:text-accent-foreground hover:-translate-y-0.5"
-                  }`}
-                >
-                  {cta.text}
-                  {CtaIcon && (
-                    <CtaIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  )}
-                </a>
-              );
-            })}
+              </span>{" "}
+              {headline.line2}
+            </h1>
           </div>
-
-          {/* Scroll Indicator */}
-          <div
-            className="mt-12 animate-fade-in-up"
-            style={{ animationDelay: "1.2s" }}
-          >
-            <button
-              onClick={() => {
-                const nextSection = document.querySelector(
-                  ".snap-section:nth-of-type(2)",
-                );
-                nextSection?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="group flex flex-col items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
-              aria-label="Scroll down to explore more"
-            >
-              <span className="text-xs font-medium tracking-wider uppercase opacity-70 group-hover:opacity-100 transition-opacity">
-                Scroll to explore
-              </span>
-              <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-current/20 bg-background/50 backdrop-blur-sm transition-all group-hover:scale-110 group-hover:border-primary/40">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="animate-bounce"
-                >
-                  <path d="M12 5v14M19 12l-7 7-7-7" />
-                </svg>
-              </span>
-            </button>
-          </div>
-
-          {/* Stats Row */}
-          <div
-            className="mt-8 w-full max-w-3xl sm:mt-10 animate-fade-in-up"
-            style={{ animationDelay: "0.8s" }}
-          >
-            <div className="grid grid-cols-3 gap-2 sm:gap-4">
-              {stats.map((stat, i) => (
-                <HeroStatCard
-                  key={stat.label}
-                  iconName={stat.icon}
-                  value={stat.value}
-                  numericValue={stat.numericValue}
-                  label={stat.label}
-                  index={i}
-                />
-              ))}
+          <div className="relative mx-auto w-full max-w-lg lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:h-full lg:max-w-none lg:items-center lg:justify-center">
+            <div className="lg:absolute lg:w-[min(52vw,76svh,46rem)] lg:translate-x-[3%] min-[1440px]:translate-x-[8%]">
+              <ReactorCanvas model="tokamak" id="hero-canvas-anchor" />
             </div>
           </div>
+          <div className="animate-fade-in-up relative z-10 text-center [animation-delay:300ms] lg:col-start-1 lg:row-start-2 lg:self-start lg:pt-7 lg:text-left">
+            <p className="mx-auto max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0">
+              {subtitle}
+            </p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:mt-9 lg:justify-start">
+              {ctas.map((cta) => {
+                const Icon = cta.icon ? getIcon(cta.icon) : null;
+                return (
+                  <a
+                    key={cta.href}
+                    href={cta.href}
+                    className={`inline-flex h-12 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-[background-color,border-color] sm:px-7 ${cta.variant === "primary" ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90" : "border border-foreground/20 bg-background/60 text-foreground hover:bg-accent"}`}
+                  >
+                    {cta.text}
+                    {Icon && <Icon size={16} />}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+        <div className="animate-fade-in-up relative mt-7 flex items-center justify-between border-t border-foreground/10 pt-5 [animation-delay:480ms]">
+          <div className="mx-auto grid w-full grid-cols-3 gap-3 sm:max-w-2xl lg:mx-0">
+            {stats.map((stat) => (
+              <HeroStatCard
+                key={stat.label}
+                iconName={stat.icon}
+                value={stat.value}
+                numericValue={stat.numericValue}
+                label={stat.label}
+              />
+            ))}
+          </div>
+          <a
+            href="#mission"
+            className="hidden items-center gap-3 font-mono text-xs tracking-widest whitespace-nowrap text-muted-foreground uppercase transition-colors hover:text-primary lg:flex"
+          >
+            Scroll to explore <ArrowDown size={16} />
+          </a>
         </div>
       </div>
     </section>

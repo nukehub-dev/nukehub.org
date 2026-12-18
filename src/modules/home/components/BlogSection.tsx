@@ -4,7 +4,7 @@ import { viewportOnce } from "@lib/animations";
 import { BLOG_URL } from "@lib/blog";
 import { useBlogPosts } from "@lib/useBlogPosts";
 import { Badge } from "@components/ui/Badge";
-import { BlogCanvas } from "@modules/home/components/three/BlogCanvas";
+import { AmbientCanvas } from "@modules/home/components/three/AmbientCanvas";
 import type { BlogData } from "@modules/home/types";
 
 const CARD_WIDTH = "w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]";
@@ -21,7 +21,7 @@ export function BlogSection({ data }: BlogSectionProps) {
   if (!loading && posts.length === 0) return null;
 
   return (
-    <section className="relative isolate flex min-h-[100dvh] flex-col justify-center overflow-hidden py-16 snap-section">
+    <section className="relative isolate flex min-h-[65svh] flex-col justify-center overflow-hidden py-20 lg:py-28">
       {/* Three.js ambient background with edge fade */}
       <div
         className="absolute inset-0 -z-10"
@@ -32,7 +32,7 @@ export function BlogSection({ data }: BlogSectionProps) {
             "linear-gradient(to bottom, transparent 0%, black 10%, black 85%, transparent 100%)",
         }}
       >
-        <BlogCanvas />
+        <AmbientCanvas section="blog" />
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl px-4">
@@ -47,10 +47,10 @@ export function BlogSection({ data }: BlogSectionProps) {
           }}
           className="mb-16 text-center"
         >
-          <span className="mb-4 inline-flex items-center rounded-full border border-primary/20 px-4 py-1.5 text-sm font-medium text-primary backdrop-blur-md">
+          <span className="mb-5 inline-flex items-center gap-2 font-mono text-xs tracking-widest text-primary uppercase">
             {data.badge}
           </span>
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          <h2 className="text-4xl font-semibold tracking-tighter text-balance sm:text-5xl lg:text-6xl">
             {data.sectionTitle}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">

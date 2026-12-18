@@ -49,6 +49,8 @@ additions/edits belong here.
 - `peopleCategories` (yaml) — titles and ordering for the people page groups.
 - `sponsors` (yaml) — `tier` is `platinum | gold | silver | bronze` (default
   `bronze`). `acknowledgment` text is shown on the sponsors page.
+  The optional `connection` provides a short institution `label`, a
+  `project` name and a `description` of the relationship for the homepage.
 - `events` (yaml) — calendar entries with optional `recurrence`
   (monthly-date, monthly-weekday, weekly, biweekly). Rendered by FullCalendar
   in `src/modules/events/`.

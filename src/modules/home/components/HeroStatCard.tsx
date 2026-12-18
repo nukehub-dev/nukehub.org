@@ -6,7 +6,6 @@ interface HeroStatCardProps {
   label: string;
   value: string;
   numericValue?: number;
-  index?: number;
 }
 
 function renderIcon(iconName: string) {
@@ -20,7 +19,6 @@ export function HeroStatCard({
   label,
   value,
   numericValue,
-  index = 0,
 }: HeroStatCardProps) {
   const suffix =
     numericValue !== undefined ? value.replace(String(numericValue), "") : "";
@@ -30,21 +28,17 @@ export function HeroStatCard({
   return (
     <div
       ref={ref}
-      className="bubble hover-lift group grid grid-cols-[auto_1fr_auto] items-center gap-2 px-2 py-3 sm:gap-4 sm:px-5 sm:py-4 animate-float-gentle"
-      style={{ animationDelay: `${index * 0.5}s` }}
+      className="flex items-center justify-center gap-3 sm:justify-start"
     >
-      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15 group-hover:scale-110 sm:h-10 sm:w-10">
-        {renderIcon(iconName)}
-      </div>
-      <div className="min-w-0 text-center">
-        <div className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+      <div className="hidden text-primary sm:block">{renderIcon(iconName)}</div>
+      <div className="text-center sm:text-left">
+        <div className="text-xl font-semibold tracking-tight sm:text-2xl">
           {isNumeric ? displayValue : value}
         </div>
-        <div className="text-[10px] font-medium leading-tight text-muted-foreground sm:text-xs">
+        <div className="text-xs leading-tight text-muted-foreground sm:text-sm">
           {label}
         </div>
       </div>
-      <div className="w-8 sm:w-10" aria-hidden="true" />
     </div>
   );
 }

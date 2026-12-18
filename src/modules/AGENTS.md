@@ -29,11 +29,27 @@ their own islands.
 - `home/` — landing page islands: hero, stats, projects grid, integrations,
   blog posts (NukeBlog RSS, fetched client-side on view; renders skeletons
   while loading and hides entirely when the feed is unreachable),
-  testimonials carousel, mission strip, CTA. `components/three/` holds the
-  per-section WebGL backgrounds: each `*Canvas.tsx` is a lazy-loading wrapper
-  (visibility anchor, delayed unmount, reduced-motion/WebGL static fallback)
-  around a scene; BlogSection's is `BlogCanvas`/`BlogScene` (signal-waves
-  shader). `data/` holds page-local data; `types/` local types.
+  testimonials carousel, mission strip, CTA. Keep the existing YAML
+  descriptions when changing the visual design.
+  - `components/three/ReactorCanvas` stages the automatic tokamak opening,
+    PWR at Mission and W7-X at Integrations. Scrolling reveals each figure.
+    Keep the sequence free of manual model selection. Use the site accent
+    for materials, lights, plasma and poster tint in both themes. Keep the
+    W7-X windings, poster and background glow subdued in both themes.
+    Keep the plasma bright with its own full-strength accent.
+  - `AmbientCanvas` loads the blog and testimonial backgrounds. The WebGL
+    wrappers suspend offscreen rendering and delay unmount. Reduced motion
+    or missing WebGL 2 uses stills or gradients. Reactor posters also cover
+    loading and errors.
+  - `MotionCanvas` draws the Constellation globe and closing plasma horizon
+    with Canvas 2D. Preserve the translucent dotted globe and thin orbits
+    in both themes. Only the endpoints glow. The traveling signal is a
+    tapered streak without a shadow. Use the first sponsor with a
+    `connection` for the endpoint labels. Both scenes follow the accent,
+    pause offscreen and draw a still frame for reduced motion. Keep the
+    globe and horizon free of visible playback controls.
+  - Check the opening, reactor pause controls, scrolling and accent changes
+    on desktop and mobile. The hero and tokamak debug routes support orbit inspection.
 - `projects/` — per-project submodules render the marketing page for each
   flagship product:
   - `nuke-lab/components/NukelabPage.tsx`

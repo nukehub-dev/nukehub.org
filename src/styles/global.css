@@ -1024,22 +1024,11 @@ input[type="number"] {
 }
 
 /* ==========================================================================
-   Section scroll snap — full-height canvas sections snap into view
-   (desktop only; disabled on mobile for smooth native scrolling)
+   Homepage anchors clear the sticky header during continuous scrolling.
    ========================================================================== */
 
 html.homepage {
-  scroll-padding-top: 3.5rem;
-}
-
-@media (min-width: 640px) {
-  html.homepage {
-    scroll-snap-type: y mandatory;
-  }
-}
-
-.snap-section {
-  scroll-snap-align: start;
+  scroll-padding-top: 3.5625rem;
 }
 
 /* ==========================================================================
@@ -1091,11 +1080,6 @@ html.homepage {
 
 /* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  html.homepage {
-    scroll-snap-type: none;
-    scroll-padding-top: 0;
-  }
-
   .animate-reactor-entrance,
   .animate-text-reveal {
     animation: none;

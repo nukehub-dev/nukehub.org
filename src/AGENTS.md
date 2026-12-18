@@ -64,6 +64,9 @@ NAD), and `src/lib/` (own NAD). Also owns `astro.config.mjs`,
   `github-stats.json` (a build-time cache, see `scripts/AGENTS.md`).
 - `src/styles/global.css` — Tailwind v4 entry and theme tokens. Theme
   customization goes here.
+- The homepage uses natural scrolling with header clearance for anchor
+  links. `BaseLayout` skips the blocking page loader for the `homepage`
+  class so the opening animation and links are immediately available.
 - `src/types/declarations.d.ts` — ambient type declarations for untyped
   modules.
 - `src/integrations/markdown-negotiation.ts` — the build-time integration.

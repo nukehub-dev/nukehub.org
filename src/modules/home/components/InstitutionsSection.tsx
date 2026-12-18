@@ -1,12 +1,9 @@
 "use client";
 
-import * as React from "react";
-import { motion } from "framer-motion";
-import { viewportOnce } from "@lib/animations";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { Image } from "@components/ui/Image";
 import type { Sponsor } from "@modules/home/types/sponsor";
-import { InstitutionsCanvas } from "@modules/home/components/three/InstitutionsCanvas";
+import { MotionCanvas } from "./three/MotionCanvas";
 
 interface InstitutionsSectionProps {
   badge: {
@@ -27,47 +24,6 @@ const TIER_LABELS: Record<string, string> = {
 };
 
 // ------------------------------------------------------------------
-// Static row for few items
-// ------------------------------------------------------------------
-function StaticRow({ sponsors }: { sponsors: Sponsor[] }) {
-  return (
-    <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
-      {sponsors.map((sponsor) => (
-        <a
-          key={sponsor.name}
-          href={sponsor.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group flex items-center gap-2 sm:gap-3 rounded-lg sm:rounded-xl border border-border/40 bg-card/60 backdrop-blur-sm px-4 py-2.5 sm:px-5 sm:py-3 transition-all duration-300 hover:border-primary/30 hover:bg-card hover:shadow-md hover:shadow-primary/5 hover:-translate-y-0.5"
-        >
-          <div className="relative h-8 w-8 sm:h-10 sm:w-10 overflow-hidden rounded-md sm:rounded-lg flex-shrink-0">
-            <Image
-              src={sponsor.image}
-              alt={sponsor.name}
-              fallback={sponsor.name.charAt(0)}
-              wrapperClassName="h-full w-full"
-              rounded="lg"
-              className="object-contain"
-            />
-          </div>
-          <span className="text-xs sm:text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-            {sponsor.name}
-          </span>
-          <ExternalLink
-            size={10}
-            className="sm:hidden text-muted-foreground/30 flex-shrink-0"
-          />
-          <ExternalLink
-            size={12}
-            className="hidden sm:block text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
-          />
-        </a>
-      ))}
-    </div>
-  );
-}
-
-// ------------------------------------------------------------------
 // Marquee row for many items
 // ------------------------------------------------------------------
 function MarqueeRow({
@@ -77,23 +33,20 @@ function MarqueeRow({
   sponsors: Sponsor[];
   speed?: number;
 }) {
-  const [isPaused, setIsPaused] = React.useState(false);
   const items = [...sponsors, ...sponsors, ...sponsors];
 
   return (
-    <div
-      className="relative overflow-hidden py-3 sm:py-4"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-    >
+    <div className="group/marquee relative overflow-hidden py-3 sm:py-4">
       <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-24 z-10 bg-gradient-to-r from-background to-transparent" />
       <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-24 z-10 bg-gradient-to-l from-background to-transparent" />
 
       <div
-        className="flex gap-4 sm:gap-8 items-center"
+        className="flex gap-4 sm:gap-8 items-center group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused] motion-reduce:!animate-none"
         style={{
-          animation: `marquee-scroll ${speed}s linear infinite`,
-          animationPlayState: isPaused ? "paused" : "running",
+          animationName: "marquee-scroll",
+          animationDuration: `${speed}s`,
+          animationTimingFunction: "linear",
+          animationIterationCount: "infinite",
           width: "max-content",
         }}
       >
@@ -142,147 +95,107 @@ export function InstitutionsSection({
   subtitle,
   sponsors,
 }: InstitutionsSectionProps) {
-  const byTier = React.useMemo(() => {
-    const grouped: Record<string, Sponsor[]> = {};
-    TIER_ORDER.forEach((t) => (grouped[t] = []));
-    sponsors.forEach((s) => {
-      const tier = s.tier || "bronze";
-      if (!grouped[tier]) grouped[tier] = [];
-      grouped[tier].push(s);
-    });
-    return grouped;
-  }, [sponsors]);
-
-  // Count total unique sponsors
-  const totalSponsors = sponsors.length;
-
+  const connection = sponsors.find((sponsor) => sponsor.connection)?.connection;
+  const labelClass =
+    "absolute -translate-x-1/2 rounded-full border border-foreground/15 bg-background/90 px-2.5 py-1.5 text-xs leading-none font-semibold tracking-tight sm:px-3.5 sm:py-2 sm:text-[clamp(.75rem,1vw,.9375rem)]";
   return (
-    <section className="relative isolate flex min-h-[100dvh] flex-col justify-center overflow-hidden px-4 py-20 snap-section">
-      <div
-        className="absolute inset-0 -z-20 opacity-30 dark:opacity-100 pointer-events-none transition-opacity duration-700"
-        style={{
-          maskImage:
-            "linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%)",
-        }}
-      >
-        <InstitutionsCanvas />
-      </div>
-
-      <div className="absolute inset-0 -z-[15] overflow-hidden pointer-events-none">
-        <div
-          className="absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.08] dark:opacity-[0.12]"
-          style={{
-            background:
-              "radial-gradient(circle, var(--primary) 0%, transparent 70%)",
-          }}
-        />
-      </div>
-
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background via-transparent to-transparent" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-transparent to-transparent" />
-
-      <div className="relative mx-auto w-full px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={viewportOnce}
-          transition={{
-            duration: 0.6,
-            ease: [0.215, 0.61, 0.355, 1],
-          }}
-          className="mb-8 sm:mb-10 text-center"
-        >
-          <motion.span
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={viewportOnce}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 px-4 py-1.5 text-sm font-medium text-primary backdrop-blur-md"
-          >
+    <section id="constellation" className="relative isolate overflow-clip">
+      <div className="mx-auto grid w-9/10 max-w-[1250px] items-center pt-16 pb-4 min-[821px]:min-h-[calc(95svh-3.5625rem)] min-[821px]:grid-cols-[45%_55%] min-[821px]:py-14">
+        <div className="relative z-10 text-center min-[821px]:text-left">
+          <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-widest text-primary uppercase dark:text-[color-mix(in_oklch,var(--primary),white_38%)]">
             {badge.showLiveDot && (
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-              </span>
+              <span className="size-2 rounded-full bg-primary" />
             )}
             {badge.text}
-          </motion.span>
-
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          </span>
+          <h2 className="mt-4 mb-6 text-[clamp(2.5rem,9vw,4.125rem)] leading-[1.02] font-semibold tracking-[-.06em] text-balance min-[821px]:text-[clamp(3.375rem,6.6vw,5.875rem)]">
             {title}
           </h2>
-
-          <p className="mx-auto mt-4 max-w-lg text-muted-foreground leading-relaxed">
+          <p className="mx-auto max-w-96 text-[clamp(1rem,1.35vw,1.1875rem)] leading-relaxed text-pretty text-muted-foreground min-[821px]:mx-0">
             {subtitle}
           </p>
-        </motion.div>
-
-        {/* Partners display */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={viewportOnce}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          {totalSponsors <= 3 ? (
-            // Static centered layout for few sponsors
-            <div className="py-8 sm:py-12">
-              <StaticRow sponsors={sponsors} />
-            </div>
-          ) : (
-            // Marquee for many sponsors
-            <div className="space-y-1 sm:space-y-2">
-              {TIER_ORDER.map((tier) => {
-                const tierSponsors = byTier[tier] || [];
-                if (tierSponsors.length === 0) return null;
-
-                return (
-                  <div key={tier} className="space-y-1 sm:space-y-2">
-                    <div className="flex items-center gap-2 sm:gap-3 px-2 sm:px-4">
-                      <div className="h-px flex-1 bg-border/30" />
-                      <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50">
-                        {TIER_LABELS[tier]} Partners
-                      </span>
-                      <div className="h-px flex-1 bg-border/30" />
-                    </div>
-                    <MarqueeRow sponsors={tierSponsors} speed={35} />
-                  </div>
-                );
-              })}
+          {sponsors.length > 0 && sponsors.length <= 3 && (
+            <div className="mx-auto mt-7 mb-5 max-w-md divide-y divide-foreground/15 border-y border-foreground/15 text-left min-[821px]:mx-0 min-[821px]:mt-10">
+              {sponsors.map((sponsor) => (
+                <a
+                  key={sponsor.url}
+                  href={sponsor.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3 py-5 text-[.9375rem] leading-snug font-medium tracking-tight transition-colors hover:text-primary sm:gap-4 sm:text-base"
+                >
+                  <Image
+                    src={sponsor.image}
+                    alt=""
+                    aria-hidden="true"
+                    fallback={sponsor.name.charAt(0)}
+                    wrapperClassName="size-11 shrink-0 bg-transparent sm:size-12"
+                    className="object-contain"
+                  />
+                  <span>
+                    {sponsor.name}
+                    {sponsor.connection && (
+                      <>
+                        {" "}
+                        <span className="mt-1.5 block text-sm font-normal text-muted-foreground">
+                          {sponsor.connection.description}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                  <ExternalLink
+                    size={16}
+                    className="ml-auto shrink-0 text-primary"
+                  />
+                </a>
+              ))}
             </div>
           )}
-        </motion.div>
-
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={viewportOnce}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="mt-8 sm:mt-10 text-center"
-        >
           <a
             href="/contact"
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors group"
+            className="mt-1 inline-block text-sm leading-loose font-medium transition-colors hover:text-primary"
           >
-            Interested in partnering with us?
-            <span className="inline-flex items-center justify-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold group-hover:bg-primary/20 transition-colors">
-              Get in touch
-              <ArrowRight size={12} className="ml-1" />
+            Interested in partnering with us?{" "}
+            <span className="flex items-center justify-center gap-1 whitespace-nowrap text-primary sm:inline-flex">
+              Get in touch <ArrowRight size={14} />
             </span>
           </a>
-        </motion.div>
+        </div>
+        <div className="relative aspect-[1.13] w-[min(120%,590px)] justify-self-center min-[821px]:-ml-[5%] min-[821px]:w-[116%] min-[821px]:justify-self-start">
+          <MotionCanvas section="institutions" />
+          {connection && (
+            <div aria-hidden="true">
+              <span className={`${labelClass} top-[calc(65%+7px)] left-1/4`}>
+                {connection.label}
+              </span>
+              <span className={`${labelClass} bottom-[calc(65%+7px)] left-3/4`}>
+                {connection.project}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
-
-      <style>{`
-        @keyframes marquee-scroll {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-33.333%); }
-        }
-      `}</style>
+      {sponsors.length > 3 && (
+        <div className="mx-auto max-w-7xl space-y-2 pb-12">
+          {TIER_ORDER.map((tier) => {
+            const members = sponsors.filter((sponsor) => sponsor.tier === tier);
+            return (
+              members.length > 0 && (
+                <div key={tier}>
+                  <h3 className="text-center text-xs tracking-wider text-muted-foreground uppercase">
+                    {TIER_LABELS[tier]} Partners
+                  </h3>
+                  <MarqueeRow sponsors={members} />
+                </div>
+              )
+            );
+          })}
+          <style>{`@keyframes marquee-scroll {
+          from { transform: translateX(0); }
+          to { transform: translateX(-33.333%); }
+        }`}</style>
+        </div>
+      )}
     </section>
   );
 }
