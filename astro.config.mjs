@@ -36,7 +36,22 @@ export default defineConfig({
     markdownNegotiation(),
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: "omit-fullcalendar-icon-font",
+        apply: "build",
+        transform(code, id) {
+          // Chromium checks the embedded font against CSP even with buttonIcons disabled.
+          if (!id.includes("/@fullcalendar/core/") || !code.includes("fcicons"))
+            return;
+          return {
+            code: code.replace(/@font-face\{font-family:fcicons;[^}]*\}/g, ""),
+            map: null,
+          };
+        },
+      },
+    ],
     build: {
       sourcemap: true,
     },

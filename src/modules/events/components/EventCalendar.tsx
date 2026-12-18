@@ -100,12 +100,22 @@ function DayCellContent({ info }: { info: DayCellContentArg }) {
 // Event Calendar
 // ============================================================================
 
+// FullCalendar supplies accessible names for icon buttons through native tooltips.
+function removeNativeHint(element: HTMLElement) {
+  if (!element.title) return;
+  if (element.matches(".fc-prev-button, .fc-next-button")) {
+    element.setAttribute("aria-label", element.title);
+  }
+  element.removeAttribute("title");
+}
+
 interface EventCalendarProps {
   events: CalendarEvent[];
   onEventClick: (event: CalendarEvent) => void;
 }
 
 export function EventCalendar({ events, onEventClick }: EventCalendarProps) {
+  const containerRef = React.useRef<HTMLDivElement>(null);
   const calendarRef = React.useRef<FullCalendar>(null);
   const [isDark, setIsDark] = React.useState(false);
 
@@ -127,16 +137,27 @@ export function EventCalendar({ events, onEventClick }: EventCalendarProps) {
   const fcEvents = React.useMemo(() => events.map(convertEvent), [events]);
 
   return (
-    <div className={cn(isDark ? "fc-dark" : "")}>
+    <div ref={containerRef} className={cn(isDark ? "fc-dark" : "")}>
       <FullCalendar
         ref={calendarRef}
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
         initialView="dayGridMonth"
+        buttonIcons={false}
         headerToolbar={{
           left: "prev,next today",
           center: "title",
           right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
         }}
+        datesSet={() => {
+          // Week and day reuse the same view. Read the hints after each update,
+          // including the initial render before React attaches the wrapper ref.
+          queueMicrotask(() => {
+            containerRef.current
+              ?.querySelectorAll<HTMLElement>(".fc-toolbar button[title]")
+              .forEach(removeNativeHint);
+          });
+        }}
+        moreLinkDidMount={({ el }) => removeNativeHint(el)}
         events={fcEvents}
         eventContent={(info) => <EventContent info={info} />}
         dayCellContent={(info) => <DayCellContent info={info} />}

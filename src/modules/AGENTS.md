@@ -72,8 +72,10 @@ their own islands.
 - `changelog/` shows dated releases with visible breaking changes.
 - `people/` lists searchable profiles by category and opens the full profile
   in a modal. Hide groups that have no matching members.
-- `events/` — calendar view via FullCalendar; `lib/` and `hooks/` hold the
-  recurrence expansion logic.
+- `events/` — `types.ts` expands recurring events. FullCalendar uses CSS
+  chevrons under the site's font policy. Keep native title tooltips off
+  calendar controls, preserve accessible button names and retain the custom
+  event and date tooltips.
 - `support/` compares annual tiers and offers one-time donation choices.
   Style the custom amount like the presets, with a full-width label and
   a visible focus ring. Keep native radio keyboard navigation.

@@ -782,10 +782,29 @@ input[type="number"] {
   margin: 0 !important;
 }
 
-/* Icon-only prev/next */
+/* Draw navigation arrows without FullCalendar's blocked data URL font. */
 .fc .fc-prev-button,
 .fc .fc-next-button {
-  padding: 0.35rem 0.45rem !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2rem;
+  font-size: 0;
+}
+
+.fc .fc-prev-button::before,
+.fc .fc-next-button::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: translateX(-15%) rotate(45deg);
+}
+
+.fc .fc-prev-button::before {
+  transform: translateX(15%) rotate(-135deg);
 }
 
 /* Day grid */

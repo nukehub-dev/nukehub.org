@@ -119,6 +119,10 @@ generated markdown does not leak it.
 so the first homepage visit uses prebundled modules. After changes, check
 the live reactor with the dev server running through a build and typecheck.
 
+The production build omits FullCalendar's unused embedded icon font to
+respect `font-src 'self'`. After FullCalendar upgrades, check the built Events
+page for font policy violations and verify both navigation arrows.
+
 `astro.config.mjs` only lists integrations, the static output flag, prefetch
 strategy, image domains, and Vite plugins/aliases. Do not add adapter imports —
 this site is static-only. Cloudflare Pages is handled by `public/_worker.js`
