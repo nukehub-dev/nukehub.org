@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-29T14:40:28.860Z",
+  "lastUpdated": "2026-12-29T23:12:06.407Z",
   "maxStaleHours": 24,
   "repos": {
     "nukehub-dev/nucleide": {
@@ -21,10 +21,10 @@
     "nukehub-dev/nuke-ide": {
       "stars": 6,
       "forks": 0,
-      "openIssues": 14,
+      "openIssues": 13,
       "watchers": 6,
       "contributors": 1,
-      "lastCommitAt": "2026-12-28T10:43:43Z",
+      "lastCommitAt": "2026-12-29T15:07:56Z",
       "lastRelease": {
         "tag": "v0.4.0",
         "name": "v0.4.0",
@@ -74,6 +74,6 @@
     "totalStars": 23,
     "totalForks": 3,
     "totalContributors": 4,
-    "totalOpenIssues": 36
+    "totalOpenIssues": 35
   }
 }
